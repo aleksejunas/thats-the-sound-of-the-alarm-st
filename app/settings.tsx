@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   ScrollView,
   Switch,
   Alert,
+  AppState,
 } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -14,6 +15,7 @@ import {
   Sun,
   Volume2,
   TrendingUp,
+  BatteryCharging,
   Vibrate,
   Bell,
   Smartphone,
@@ -41,6 +43,20 @@ export default function SettingsScreen() {
   const [defaultVibration, setDefaultVibration] = useState(true);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [backgroundMode, setBackgroundMode] = useState(true);
+
+  const [batteryUnrestricted, setBatteryUnrestricted] = useState(() =>
+    AlarmModule.isIgnoringBatteryOptimizations(),
+  );
+
+  // Check again when the user comes back from Android's battery question
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        setBatteryUnrestricted(AlarmModule.isIgnoringBatteryOptimizations());
+      }
+    });
+    return () => subscription.remove();
+  }, []);
 
   const handleRisingVolume = (enabled: boolean) => {
     AlarmModule.setRisingVolume(enabled);
@@ -190,6 +206,20 @@ export default function SettingsScreen() {
                     trackColor={{ false: colors.border, true: colors.primary }}
                     thumbColor={risingVolume ? colors.surface : '#f4f3f4'}
                   />
+                }
+              />
+              <SettingsItem
+                icon={<BatteryCharging size={20} color={colors.primary} />}
+                title="Battery Exemption"
+                subtitle={
+                  batteryUnrestricted
+                    ? 'Allowed: battery saving will not restrict the app'
+                    : 'Not allowed: tap to allow'
+                }
+                onPress={
+                  batteryUnrestricted
+                    ? undefined
+                    : () => AlarmModule.requestIgnoreBatteryOptimizations()
                 }
                 showBorder={false}
               />

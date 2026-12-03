@@ -1,6 +1,11 @@
 package com.thats_the_sound_of_the_alarm.alarmmodule
 
+import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
 import android.util.Log
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
@@ -22,6 +27,16 @@ class AlarmRecord : Record {
 class AlarmModule : Module() {
   private val context: Context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+
+  @SuppressLint("BatteryLife") // an alarm clock is one of the allowed uses
+  private fun openBatteryRequest() {
+    context.startActivity(
+      Intent(
+        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+        Uri.parse("package:${context.packageName}"),
+      ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    )
+  }
 
   override fun definition() = ModuleDefinition {
     Name("AlarmModule")
@@ -50,6 +65,16 @@ class AlarmModule : Module() {
 
     Function("setRisingVolume") { enabled: Boolean ->
       AlarmStore.setRisingVolume(context, enabled)
+    }
+
+    Function("isIgnoringBatteryOptimizations") {
+      context.getSystemService(PowerManager::class.java)
+        .isIgnoringBatteryOptimizations(context.packageName)
+    }
+
+    // Opens Android's own question. The user decides.
+    Function("requestIgnoreBatteryOptimizations") {
+      openBatteryRequest()
     }
 
     Function("getFiredOneShots") {
