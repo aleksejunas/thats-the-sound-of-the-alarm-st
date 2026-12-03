@@ -10,6 +10,7 @@ import * as Notifications from 'expo-notifications';
 import Toast from 'react-native-toast-message';
 import { Alarm, saveAlarms, getAlarms } from '../../lib/storage';
 import TaskManager from '../../lib/taskManager';
+import { ringsInText } from '../../lib/timeUntilAlarm';
 import AlarmModule from '../../modules/alarm-module';
 import { NativeAlarm } from '@/modules/alarm-module/src/AlarmModule';
 
@@ -170,7 +171,7 @@ export const AlarmsProvider: React.FC<{ children: React.ReactNode }> = ({
         Toast.show({
           type: 'success',
           text1: 'Alarm Created',
-          text2: `Alarm for ${newAlarm.time} has been set.`,
+          text2: ringsInText(newAlarm),
           position: 'bottom',
           visibilityTime: 4000,
         });
@@ -250,7 +251,7 @@ export const AlarmsProvider: React.FC<{ children: React.ReactNode }> = ({
           type: 'info',
           text1: updatedAlarm.enabled ? 'Alarm Enabled' : 'Alarm Disabled',
           text2: updatedAlarm.enabled
-            ? `Alarm for ${updatedAlarm.time} is now active.`
+            ? ringsInText(updatedAlarm)
             : `Alarm for ${updatedAlarm.time} has been disabled.`,
           position: 'bottom',
         });
@@ -282,6 +283,7 @@ export const AlarmsProvider: React.FC<{ children: React.ReactNode }> = ({
         Toast.show({
           type: 'success',
           text1: 'Alarm Updated',
+          text2: updatedAlarm.enabled ? ringsInText(updatedAlarm) : 'Alarm is off',
           position: 'bottom',
         });
       } catch (error) {
