@@ -23,21 +23,21 @@ export async function getAlarms(): Promise<Alarm[]> {
     try {
       const alarms = JSON.parse(data);
       if (!Array.isArray(alarms)) {
-        console.warn('Data in storage is not an array, returning empty array');
-        return [];
+        throw new Error('Data in storage is not an array');
       }
       console.log('Loaded alarms from storage:', alarms);
       return alarms;
     } catch (parseError) {
       console.error('Error parsing alarms data:', parseError);
-      return [];
+      throw parseError;
     }
   } catch (error) {
     console.error('Error loading alarms from AsyncStorage:', error);
     if (error instanceof Error) {
       console.error('Error details:', error.message, error.stack);
     }
-    return []; 
+    // Not an empty list: that would cancel every scheduled alarm
+    throw error;
   }
 }
 

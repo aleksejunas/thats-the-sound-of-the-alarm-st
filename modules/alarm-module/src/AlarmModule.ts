@@ -8,10 +8,16 @@ export type NativeAlarm = {
   label: string;
 };
 
-declare class AlarmModule extends NativeModule {
+type AlarmModuleEvents = {
+  onAlarmFired: () => void;
+};
+
+declare class AlarmModule extends NativeModule<AlarmModuleEvents> {
   ping(): string;
   setAlarms(alarms: NativeAlarm[]): void;
   getAlarms(): string[];
+  getFiredOneShots(): string[];
+  clearFiredOneShots(ids: string[]): void;
 }
 
 // This call loads the native module object from the JSI.

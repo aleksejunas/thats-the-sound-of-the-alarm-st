@@ -5,7 +5,8 @@ import React, {
   useState,
   useEffect,
 } from 'react';
-import { Alert } from 'react-native';
+import { Alert, AppState } from 'react-native';
+import * as Notifications from 'expo-notifications';
 import Toast from 'react-native-toast-message';
 import { Alarm, saveAlarms, getAlarms } from '../../lib/storage';
 import TaskManager from '../../lib/taskManager';
@@ -45,14 +46,28 @@ export const AlarmsProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [alarms, setAlarms] = useState<Alarm[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  // Stays false until storage has been read, so a failed read never clears native alarms
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   // Load alarms from storage
   const loadAlarms = useCallback(async () => {
     try {
       setIsLoading(true);
-      const savedAlarms = await getAlarms();
+      let savedAlarms = await getAlarms();
+
+      // One-time alarms that have rung are done: turn them off
+      const fired = AlarmModule.getFiredOneShots();
+      if (fired.length > 0) {
+        savedAlarms = savedAlarms.map((a) =>
+          fired.includes(a.id) ? { ...a, enabled: false } : a,
+        );
+        await saveAlarms(savedAlarms);
+        AlarmModule.clearFiredOneShots(fired);
+      }
+
       console.log('Loaded alarms from storage:', savedAlarms);
       setAlarms(savedAlarms);
+      setHasLoaded(true);
     } catch (error) {
       console.error('Failed to load alarms:', error);
       Alert.alert('Error', 'Failed to load alarms, please restart the app.');
@@ -61,32 +76,32 @@ export const AlarmsProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, []);
 
-  // Schedule all enabled alarms
+  // Schedule all enabled alarms in the native module
   const scheduleAlarms = useCallback(async () => {
     try {
-      AlarmModule.setAlarms(alarms.filter((a) => 
-       a.enabled).map(toNativeAlarm));
-      console.log('AlarmModule.getAlarms:', AlarmModule.getAlarms());
-     
-      // First, cancel all existing alarm notifications
-      for (const alarm of alarms) {
-        await TaskManager.unregisterAlarmTask(alarm.id);
-      }
+      AlarmModule.setAlarms(alarms.filter((a) => a.enabled).map(toNativeAlarm));
 
-      // Then schedule the enabled ones
-      for (const alarm of alarms) {
-        if (alarm.enabled) {
-          await TaskManager.registerAlarmTask(alarm);
-          console.log(
-            `Scheduled alarm: ${alarm.id}, ${alarm.time}, ${alarm.label}`,
-          );
-        }
-      }
+      // Remove anything the old expo-notifications code scheduled
+      await Notifications.cancelAllScheduledNotificationsAsync();
     } catch (error) {
       console.error('Failed to schedule alarms:', error);
       Alert.alert('Error', 'Failed to schedule alarms, please try again.');
     }
   }, [alarms]);
+
+  // Reload when an alarm rings while the app is open
+  useEffect(() => {
+    const subscription = AlarmModule.addListener('onAlarmFired', loadAlarms);
+    return () => subscription.remove();
+  }, [loadAlarms]);
+
+  // Reload when the app is opened again
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') loadAlarms();
+    });
+    return () => subscription.remove();
+  }, [loadAlarms]);
 
   // Effect to initialize notifications and permissions
   useEffect(() => {
@@ -118,10 +133,10 @@ export const AlarmsProvider: React.FC<{ children: React.ReactNode }> = ({
 
   // Effect to reschedule alarms when the alarms state changes
   useEffect(() => {
-    if (alarms.length > 0 && !isLoading) {
+    if (hasLoaded && !isLoading) {
       scheduleAlarms();
     }
-  }, [alarms, scheduleAlarms, isLoading]);
+  }, [scheduleAlarms, isLoading, hasLoaded]);
 
   // Create a new alarm - rewritten to be more robust
   const createAlarm = useCallback(

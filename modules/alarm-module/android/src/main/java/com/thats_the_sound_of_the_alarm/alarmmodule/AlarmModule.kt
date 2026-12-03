@@ -1,7 +1,6 @@
 package com.thats_the_sound_of_the_alarm.alarmmodule
 
 import android.content.Context
-import android.nfc.Tag
 import android.util.Log
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
@@ -31,30 +30,34 @@ class AlarmModule : Module() {
       "pong"
     }
 
+    Events("onAlarmFired")
+
+    OnCreate {
+      AlarmService.onFired = { sendEvent("onAlarmFired") }
+    }
+
+    OnDestroy {
+      AlarmService.onFired = null
+    }
+
+    // The full list of enabled alarms. Replaces whatever was scheduled before.
     Function("setAlarms") { alarms: List<AlarmRecord> ->
       val specs = alarms.map { AlarmSpec(it.id, it.hour, it.minute, it.days, it.label) }
       AlarmStore.save(context, specs)
-      Log.d(TAG, "setAlarms: saved ${specs.size} alarms: $specs")
+      AlarmScheduler.scheduleAll(context)
+      Log.d(TAG, "setAlarms: saved and scheduled ${specs.size} alarms")
     }
 
     Function("getAlarms") {
       AlarmStore.load(context).map { it.toString() }
     }
+
+    Function("getFiredOneShots") {
+      AlarmStore.firedOneShots(context).toList()
+    }
+
+    Function("clearFiredOneShots") { ids: List<String> ->
+      AlarmStore.removeFiredOneShots(context, ids)
+    }
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
