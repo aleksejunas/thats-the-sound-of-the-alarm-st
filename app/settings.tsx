@@ -13,6 +13,7 @@ import {
   Moon,
   Sun,
   Volume2,
+  TrendingUp,
   Vibrate,
   Bell,
   Smartphone,
@@ -24,6 +25,7 @@ import {
 import { useTheme } from './context/ThemeContext';
 import { useAlarms } from './context/AlarmsContext';
 import { getThemedColors } from '../theme/colors';
+import AlarmModule from '../modules/alarm-module';
 
 export default function SettingsScreen() {
   const { isDarkMode, toggleTheme } = useTheme();
@@ -33,9 +35,17 @@ export default function SettingsScreen() {
 
   // Settings state
   const [defaultVolume, setDefaultVolume] = useState(true);
+  const [risingVolume, setRisingVolume] = useState(() =>
+    AlarmModule.getRisingVolume(),
+  );
   const [defaultVibration, setDefaultVibration] = useState(true);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [backgroundMode, setBackgroundMode] = useState(true);
+
+  const handleRisingVolume = (enabled: boolean) => {
+    AlarmModule.setRisingVolume(enabled);
+    setRisingVolume(enabled);
+  };
 
   const handleDeleteAllAlarms = () => {
     Alert.alert(
@@ -161,6 +171,24 @@ export default function SettingsScreen() {
                     onValueChange={toggleTheme}
                     trackColor={{ false: colors.border, true: colors.primary }}
                     thumbColor={isDarkMode ? colors.surface : '#f4f3f4'}
+                  />
+                }
+                showBorder={false}
+              />
+            </SettingsSection>
+
+            {/* Alarm */}
+            <SettingsSection title="Alarm">
+              <SettingsItem
+                icon={<TrendingUp size={20} color={colors.primary} />}
+                title="Rising Volume"
+                subtitle="Start quietly and get louder over 5 minutes"
+                rightElement={
+                  <Switch
+                    value={risingVolume}
+                    onValueChange={handleRisingVolume}
+                    trackColor={{ false: colors.border, true: colors.primary }}
+                    thumbColor={risingVolume ? colors.surface : '#f4f3f4'}
                   />
                 }
                 showBorder={false}

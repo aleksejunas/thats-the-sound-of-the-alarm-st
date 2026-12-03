@@ -2,7 +2,7 @@
 // TODO: [] - Make the navigation bar respect the theme (dark/light mode)
 // TODO: [] - More margin top on the navigation bar
 // BUG:  [] - All the alarms are sorted under the inactive alarms, even when they are active
-// BUG:  [] - Fix the Alarm notification
+// BUG:  [x] - Fix the Alarm notification
 // TODO: [] - Add a countdown-timer
 // TODO: [] - Fix the time picker (not setting the same number as I pick)
 // TODO: [] - Style the buttons that are just text (they are not easily recognisable as buttons)
@@ -11,7 +11,7 @@
 // TODO: [] - Move/refactor the editing of alarms to a separate file
 // TODO: [] - Add SQLite database to store Alarms
 // TODO: [] - Option to lock down the device for 10 minutes after waking up
-// TODO: [] - Setting for gradually increasing alarm volume (fade-in, e.g. over 30-60 s) - do after K3 in docs/kotlin-alarm-module.md
+// TODO: [x] - Setting for gradually increasing alarm volume
 // **************************************************
 // TODO: [x] - Add a settings screen
 // TODO: [] - Implement settings screen functions

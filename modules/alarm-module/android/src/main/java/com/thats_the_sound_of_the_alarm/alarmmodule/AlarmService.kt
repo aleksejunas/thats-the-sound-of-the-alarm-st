@@ -11,8 +11,11 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -23,6 +26,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import java.util.Date
+import kotlin.math.pow
 
 /** Rings (sound + vibration) until the user stops or snoozes. */
 class AlarmService : Service() {
@@ -32,6 +36,14 @@ class AlarmService : Service() {
     private const val SNOOZE_CHANNEL = "alarm-snoozed"
     private const val RINGING_NOTIFICATION = 4711
     private const val SNOOZE_NOTIFICATION = 4712
+
+    private const val FADE_IN_MILLIS = 5 * 60_000L
+    private const val FADE_STEP_MILLIS = 250L
+    private const val FADE_START_VOLUME = 0.0003f // -70 dB, practically silent
+
+    private const val VIBRATION_DELAY_MILLIS = 60_000L
+    private const val VIBRATION_CYCLE_MILLIS = 1_600L
+    private const val VIBRATION_PULSE_MILLIS = 800L
 
     private const val PREFIX = "com.thats_the_sound_of_the_alarm.alarmmodule"
     const val ACTION_STOP = "$PREFIX.STOP"
@@ -51,6 +63,7 @@ class AlarmService : Service() {
     var onFired: (() -> Unit)? = null
   }
 
+  private val handler = Handler(Looper.getMainLooper())
   private var player: MediaPlayer? = null
   private var vibrator: Vibrator? = null
   private var label = "Alarm"
@@ -117,17 +130,28 @@ class AlarmService : Service() {
 
   private fun startSound() {
     if (player != null) return
-    player = createPlayer { player ->
+    val rising = AlarmStore.risingVolume(this)
+    player = createPlayer(rising) { player ->
       resources.openRawResourceFd(R.raw.morning_birds).use {
         player.setDataSource(it.fileDescriptor, it.startOffset, it.length)
       }
-    } ?: createPlayer { player ->
+    } ?: createPlayer(rising) { player ->
       // Never stay silent: fall back to the phone's own alarm sound
       player.setDataSource(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
     }
+    if (rising) fadeIn(SystemClock.elapsedRealtime())
   }
 
-  private fun createPlayer(setSource: (MediaPlayer) -> Unit): MediaPlayer? {
+  private fun fadeIn(startedAt: Long) {
+    val elapsed = SystemClock.elapsedRealtime() - startedAt
+    val progress = (elapsed.toFloat() / FADE_IN_MILLIS).coerceAtMost(1f)
+    // Exponential = the same number of dB every second, which sounds like an even rise
+    val volume = FADE_START_VOLUME.pow(1 - progress)
+    player?.setVolume(volume, volume)
+    if (volume < 1f) handler.postDelayed({ fadeIn(startedAt) }, FADE_STEP_MILLIS)
+  }
+
+  private fun createPlayer(quiet: Boolean, setSource: (MediaPlayer) -> Unit): MediaPlayer? {
     val player = MediaPlayer()
     return try {
       // USAGE_ALARM = alarm volume, so it is heard in vibrate mode and Do Not Disturb
@@ -141,6 +165,7 @@ class AlarmService : Service() {
       player.isLooping = true
       player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK)
       player.prepare()
+      if (quiet) player.setVolume(FADE_START_VOLUME, FADE_START_VOLUME)
       player.start()
       player
     } catch (e: Exception) {
@@ -152,6 +177,7 @@ class AlarmService : Service() {
 
   @Suppress("DEPRECATION")
   private fun startVibration() {
+    if (vibrator != null) return
     val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       getSystemService(VibratorManager::class.java).defaultVibrator
     } else {
@@ -159,14 +185,47 @@ class AlarmService : Service() {
     }
     this.vibrator = vibrator
 
-    val pattern = longArrayOf(0, 800, 800)
-    val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0), attributes)
+    // Without sound there is nothing gentle to wait for: vibrate at once
+    if (player != null && AlarmStore.risingVolume(this)) {
+      val startAt = SystemClock.elapsedRealtime() + VIBRATION_DELAY_MILLIS
+      handler.postDelayed({ risingVibration(startAt) }, VIBRATION_DELAY_MILLIS)
     } else {
-      vibrator.vibrate(pattern, 0, attributes)
+      steadyVibration()
     }
   }
+
+  /** Short, weak pulses that reach full strength together with the sound. */
+  @Suppress("DEPRECATION")
+  private fun risingVibration(startedAt: Long) {
+    val elapsed = SystemClock.elapsedRealtime() - startedAt
+    val progress = elapsed.toFloat() / (FADE_IN_MILLIS - VIBRATION_DELAY_MILLIS)
+    if (progress >= 1f) {
+      steadyVibration()
+      return
+    }
+    val millis = (100 + (VIBRATION_PULSE_MILLIS - 100) * progress).toLong()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      val amplitude = (40 + (255 - 40) * progress).toInt()
+      vibrator?.vibrate(VibrationEffect.createOneShot(millis, amplitude), alarmAttributes())
+    } else {
+      vibrator?.vibrate(millis, alarmAttributes())
+    }
+    handler.postDelayed({ risingVibration(startedAt) }, VIBRATION_CYCLE_MILLIS)
+  }
+
+  @Suppress("DEPRECATION")
+  private fun steadyVibration() {
+    val pattern =
+      longArrayOf(0, VIBRATION_PULSE_MILLIS, VIBRATION_CYCLE_MILLIS - VIBRATION_PULSE_MILLIS)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0), alarmAttributes())
+    } else {
+      vibrator?.vibrate(pattern, 0, alarmAttributes())
+    }
+  }
+
+  private fun alarmAttributes() =
+    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
 
   private fun stopAlarm() {
     releasePlayers()
@@ -175,6 +234,7 @@ class AlarmService : Service() {
   }
 
   private fun releasePlayers() {
+    handler.removeCallbacksAndMessages(null)
     player?.release()
     player = null
     vibrator?.cancel()

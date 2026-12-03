@@ -26,10 +26,6 @@ class AlarmModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("AlarmModule")
 
-    Function("ping") {
-      "pong"
-    }
-
     Events("onAlarmFired")
 
     OnCreate {
@@ -48,8 +44,12 @@ class AlarmModule : Module() {
       Log.d(TAG, "setAlarms: saved and scheduled ${specs.size} alarms")
     }
 
-    Function("getAlarms") {
-      AlarmStore.load(context).map { it.toString() }
+    Function("getRisingVolume") {
+      AlarmStore.risingVolume(context)
+    }
+
+    Function("setRisingVolume") { enabled: Boolean ->
+      AlarmStore.setRisingVolume(context, enabled)
     }
 
     Function("getFiredOneShots") {

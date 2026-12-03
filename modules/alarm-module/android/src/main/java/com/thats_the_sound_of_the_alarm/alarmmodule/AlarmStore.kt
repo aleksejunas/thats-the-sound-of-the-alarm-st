@@ -13,6 +13,7 @@ object AlarmStore {
   private const val KEY_ALARMS = "alarms"
   private const val KEY_FIRED = "fired_one_shots"
   private const val KEY_SNOOZE = "snooze"
+  private const val KEY_RISING_VOLUME = "rising_volume"
 
   private fun prefs(context: Context) =
     context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -38,6 +39,13 @@ object AlarmStore {
 
   fun removeFiredOneShots(context: Context, ids: Collection<String>) {
     prefs(context).edit().putStringSet(KEY_FIRED, firedOneShots(context) - ids.toSet()).commit()
+  }
+
+  fun risingVolume(context: Context): Boolean =
+    prefs(context).getBoolean(KEY_RISING_VOLUME, true)
+
+  fun setRisingVolume(context: Context, enabled: Boolean) {
+    prefs(context).edit().putBoolean(KEY_RISING_VOLUME, enabled).commit()
   }
 
   fun loadSnooze(context: Context): Snooze? {

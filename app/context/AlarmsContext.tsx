@@ -9,7 +9,6 @@ import { Alert, AppState } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import Toast from 'react-native-toast-message';
 import { Alarm, saveAlarms, getAlarms } from '../../lib/storage';
-import TaskManager from '../../lib/taskManager';
 import { ringsInText } from '../../lib/timeUntilAlarm';
 import AlarmModule from '../../modules/alarm-module';
 import { NativeAlarm } from '@/modules/alarm-module/src/AlarmModule';
@@ -81,9 +80,6 @@ export const AlarmsProvider: React.FC<{ children: React.ReactNode }> = ({
   const scheduleAlarms = useCallback(async () => {
     try {
       AlarmModule.setAlarms(alarms.filter((a) => a.enabled).map(toNativeAlarm));
-
-      // Remove anything the old expo-notifications code scheduled
-      await Notifications.cancelAllScheduledNotificationsAsync();
     } catch (error) {
       console.error('Failed to schedule alarms:', error);
       Alert.alert('Error', 'Failed to schedule alarms, please try again.');
@@ -108,25 +104,31 @@ export const AlarmsProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     const initializeApp = async () => {
       try {
-        // Setup notification listener
-        TaskManager.setupNotificationListener();
-
-        // Request notification permissions
-        const hasPermission =
-          await TaskManager.requestNotificationPermissions();
-        if (!hasPermission) {
+        // Needed to show the Stop button and the full-screen alarm
+        let { granted } = await Notifications.getPermissionsAsync();
+        if (!granted) {
+          ({ granted } = await Notifications.requestPermissionsAsync());
+        }
+        if (!granted) {
           Alert.alert(
             'Notifications Permissions',
             'Please enable notifications to use alarms',
             [{ text: 'OK' }],
           );
         }
-        await TaskManager.ensureAlarmChannel()
-
-        await loadAlarms();
       } catch (error) {
-        console.error('Initialization error:', error);
+        console.error('Failed to request notification permission:', error);
       }
+
+      try {
+        // Remove what older versions scheduled through expo-notifications
+        await Notifications.cancelAllScheduledNotificationsAsync();
+        await Notifications.deleteNotificationChannelAsync('alarm-v1');
+      } catch (error) {
+        console.error('Failed to remove old notifications:', error);
+      }
+
+      await loadAlarms();
     };
 
     initializeApp();

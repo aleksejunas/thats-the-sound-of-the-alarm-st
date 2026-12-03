@@ -13,9 +13,9 @@ type AlarmModuleEvents = {
 };
 
 declare class AlarmModule extends NativeModule<AlarmModuleEvents> {
-  ping(): string;
   setAlarms(alarms: NativeAlarm[]): void;
-  getAlarms(): string[];
+  getRisingVolume(): boolean;
+  setRisingVolume(enabled: boolean): void;
   getFiredOneShots(): string[];
   clearFiredOneShots(ids: string[]): void;
 }
