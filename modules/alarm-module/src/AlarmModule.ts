@@ -23,6 +23,8 @@ declare class AlarmModule extends NativeModule<AlarmModuleEvents> {
   cancelTimer(): void;
   /** Epoch millis, or null when no timer runs. */
   getTimerEnd(): number | null;
+  canUseFullScreenIntent(): boolean;
+  openFullScreenIntentSettings(): void;
   getFiredOneShots(): string[];
   clearFiredOneShots(ids: string[]): void;
 }

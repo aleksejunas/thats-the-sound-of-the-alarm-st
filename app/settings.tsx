@@ -16,6 +16,7 @@ import {
   Volume2,
   TrendingUp,
   BatteryCharging,
+  Maximize,
   Vibrate,
   Bell,
   Smartphone,
@@ -48,11 +49,16 @@ export default function SettingsScreen() {
     AlarmModule.isIgnoringBatteryOptimizations(),
   );
 
-  // Check again when the user comes back from Android's battery question
+  const [fullScreenAllowed, setFullScreenAllowed] = useState(() =>
+    AlarmModule.canUseFullScreenIntent(),
+  );
+
+  // Check again when the user comes back from Android's settings
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         setBatteryUnrestricted(AlarmModule.isIgnoringBatteryOptimizations());
+        setFullScreenAllowed(AlarmModule.canUseFullScreenIntent());
       }
     });
     return () => subscription.remove();
@@ -206,6 +212,20 @@ export default function SettingsScreen() {
                     trackColor={{ false: colors.border, true: colors.primary }}
                     thumbColor={risingVolume ? colors.surface : '#f4f3f4'}
                   />
+                }
+              />
+              <SettingsItem
+                icon={<Maximize size={20} color={colors.primary} />}
+                title="Full-Screen Alarm"
+                subtitle={
+                  fullScreenAllowed
+                    ? 'Allowed: the alarm screen opens over the lock screen'
+                    : 'Not allowed: only a small notification shows. Tap to allow'
+                }
+                onPress={
+                  fullScreenAllowed
+                    ? undefined
+                    : () => AlarmModule.openFullScreenIntentSettings()
                 }
               />
               <SettingsItem
