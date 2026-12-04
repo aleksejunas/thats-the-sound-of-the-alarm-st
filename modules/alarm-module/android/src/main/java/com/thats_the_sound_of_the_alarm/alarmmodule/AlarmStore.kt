@@ -14,6 +14,7 @@ object AlarmStore {
   private const val KEY_FIRED = "fired_one_shots"
   private const val KEY_SNOOZE = "snooze"
   private const val KEY_RISING_VOLUME = "rising_volume"
+  private const val KEY_VIBRATION = "vibration"
   private const val KEY_TIMER_END = "timer_end"
 
   private fun prefs(context: Context) = DeviceStorage.prefs(context, PREFS_NAME)
@@ -46,6 +47,13 @@ object AlarmStore {
 
   fun setRisingVolume(context: Context, enabled: Boolean) {
     prefs(context).edit().putBoolean(KEY_RISING_VOLUME, enabled).commit()
+  }
+
+  fun vibration(context: Context): Boolean =
+    prefs(context).getBoolean(KEY_VIBRATION, true)
+
+  fun setVibration(context: Context, enabled: Boolean) {
+    prefs(context).edit().putBoolean(KEY_VIBRATION, enabled).commit()
   }
 
   /** When the countdown timer rings (epoch millis), or null when no timer runs. */

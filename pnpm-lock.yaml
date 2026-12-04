@@ -41,6 +41,12 @@ importers:
       expo-constants:
         specifier: ^17.0.8
         version: 17.0.8(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))(react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(supports-color@8.1.1)
+      expo-document-picker:
+        specifier: ~13.0.3
+        version: 13.0.3(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))
+      expo-file-system:
+        specifier: ~18.0.12
+        version: 18.0.12(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))(react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))
       expo-font:
         specifier: ^13.0.4
         version: 13.0.4(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))(react@18.3.1)
@@ -62,6 +68,9 @@ importers:
       expo-router:
         specifier: 4.0.21
         version: 4.0.21(77243bf18e0d3e483fe005f12953c7b2)
+      expo-sharing:
+        specifier: ~13.0.1
+        version: 13.0.1(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))
       expo-splash-screen:
         specifier: ^0.29.24
         version: 0.29.24(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))(supports-color@8.1.1)
@@ -2186,6 +2195,11 @@ packages:
       expo: '*'
       react-native: '*'
 
+  expo-document-picker@13.0.3:
+    resolution: {integrity: sha512-348xcsiA/YhgWm1SuJNNdb5cUDpRJYCyIk8MhOU2MEDxbVRR+Q1TiUBTCIMVqaWHcxsFQzP56Wwv9n24qjeILg==}
+    peerDependencies:
+      expo: '*'
+
   expo-file-system@18.0.12:
     resolution: {integrity: sha512-HAkrd/mb8r+G3lJ9MzmGeuW2B+BxQR1joKfeCyY4deLl1zoZ48FrAWjgZjHK9aHUVhJ0ehzInu/NQtikKytaeg==}
     peerDependencies:
@@ -2261,6 +2275,11 @@ packages:
         optional: true
       react-native-reanimated:
         optional: true
+
+  expo-sharing@13.0.1:
+    resolution: {integrity: sha512-qych3Nw65wlFcnzE/gRrsdtvmdV0uF4U4qVMZBJYPG90vYyWh2QM9rp1gVu0KWOBc7N8CC2dSVYn4/BXqJy6Xw==}
+    peerDependencies:
+      expo: '*'
 
   expo-splash-screen@0.29.24:
     resolution: {integrity: sha512-k2rdjbb3Qeg4g104Sdz6+qXXYba8QgiuZRSxHX8IpsSYiiTU48BmCCGy12sN+O1B+sD1/+WPL4duCa1Fy6+Y4g==}
@@ -7247,6 +7266,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  expo-document-picker@13.0.3(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657)):
+    dependencies:
+      expo: 52.0.46(db27417287b04b9bd2d5f1c77be26657)
+
   expo-file-system@18.0.12(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))(react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1)):
     dependencies:
       expo: 52.0.46(db27417287b04b9bd2d5f1c77be26657)
@@ -7352,6 +7375,10 @@ snapshots:
       - react-dom
       - react-native
       - supports-color
+
+  expo-sharing@13.0.1(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657)):
+    dependencies:
+      expo: 52.0.46(db27417287b04b9bd2d5f1c77be26657)
 
   expo-splash-screen@0.29.24(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))(supports-color@8.1.1):
     dependencies:

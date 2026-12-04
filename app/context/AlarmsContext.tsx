@@ -37,6 +37,7 @@ type AlarmsContextType = {
   toggleAlarm: (id: string) => Promise<void>;
   updateAlarm: (id: string, updatedData: Partial<Alarm>) => Promise<void>;
   loadAlarms: () => Promise<void>;
+  importAlarms: (imported: Alarm[], mode: 'replace' | 'add') => Promise<number>;
 };
 
 const AlarmsContext = createContext<AlarmsContextType | null>(null);
@@ -297,6 +298,25 @@ export const AlarmsProvider: React.FC<{ children: React.ReactNode }> = ({
     [alarms],
   );
 
+  // From a backup file. "add" keeps the current alarms and skips ones already
+  // here (same id). Returns how many alarms were added or restored.
+  const importAlarms = useCallback(
+    async (imported: Alarm[], mode: 'replace' | 'add') => {
+      const current = await getAlarms();
+      const currentIds = new Set(current.map((a) => a.id));
+      const added =
+        mode === 'replace'
+          ? imported
+          : imported.filter((a) => !currentIds.has(a.id));
+      const updatedAlarms = mode === 'replace' ? imported : [...current, ...added];
+      await saveAlarms(updatedAlarms);
+      // Changing the list makes the effect above schedule them in native
+      setAlarms(updatedAlarms);
+      return added.length;
+    },
+    [],
+  );
+
   return (
     <AlarmsContext.Provider
       value={{
@@ -308,6 +328,7 @@ export const AlarmsProvider: React.FC<{ children: React.ReactNode }> = ({
         toggleAlarm,
         updateAlarm,
         loadAlarms,
+        importAlarms,
       }}
     >
       {children}

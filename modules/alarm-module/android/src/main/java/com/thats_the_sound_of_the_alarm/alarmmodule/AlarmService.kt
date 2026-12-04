@@ -194,6 +194,8 @@ class AlarmService : Service() {
   @Suppress("DEPRECATION")
   private fun startVibration(fade: Fade?) {
     if (vibrator != null) return
+    // Vibration may be switched off, but never when there is no sound to wake you
+    if (!AlarmStore.vibration(this) && player != null) return
     val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       getSystemService(VibratorManager::class.java).defaultVibrator
     } else {

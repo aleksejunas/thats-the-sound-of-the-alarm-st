@@ -13,13 +13,10 @@ import { useRouter } from 'expo-router';
 import {
   Moon,
   Sun,
-  Volume2,
   TrendingUp,
   BatteryCharging,
   Maximize,
   Vibrate,
-  Bell,
-  Smartphone,
   Info,
   Trash2,
   Download,
@@ -29,21 +26,20 @@ import { useTheme } from './context/ThemeContext';
 import { useAlarms } from './context/AlarmsContext';
 import { getThemedColors } from '../theme/colors';
 import AlarmModule from '../modules/alarm-module';
+import { exportAlarms, pickBackup } from '../lib/backup';
+import { Alarm } from '../lib/storage';
 
 export default function SettingsScreen() {
   const { isDarkMode, toggleTheme } = useTheme();
-  const { alarms, deleteMultipleAlarms } = useAlarms();
+  const { alarms, deleteMultipleAlarms, importAlarms } = useAlarms();
   const colors = getThemedColors(isDarkMode);
   const router = useRouter();
 
   // Settings state
-  const [defaultVolume, setDefaultVolume] = useState(true);
   const [risingVolume, setRisingVolume] = useState(() =>
     AlarmModule.getRisingVolume(),
   );
-  const [defaultVibration, setDefaultVibration] = useState(true);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [backgroundMode, setBackgroundMode] = useState(true);
+  const [vibration, setVibration] = useState(() => AlarmModule.getVibration());
 
   const [batteryUnrestricted, setBatteryUnrestricted] = useState(() =>
     AlarmModule.isIgnoringBatteryOptimizations(),
@@ -63,6 +59,11 @@ export default function SettingsScreen() {
     });
     return () => subscription.remove();
   }, []);
+
+  const handleVibration = (enabled: boolean) => {
+    AlarmModule.setVibration(enabled);
+    setVibration(enabled);
+  };
 
   const handleRisingVolume = (enabled: boolean) => {
     AlarmModule.setRisingVolume(enabled);
@@ -91,14 +92,43 @@ export default function SettingsScreen() {
     );
   };
 
-  const handleExportAlarms = () => {
-    // TODO: Implement export functionality
-    Alert.alert('Export Alarms', 'Export functionality coming soon!');
+  const handleExportAlarms = async () => {
+    try {
+      await exportAlarms(alarms);
+    } catch (error) {
+      Alert.alert('Export failed', String(error));
+    }
   };
 
-  const handleImportAlarms = () => {
-    // TODO: Implement import functionality
-    Alert.alert('Import Alarms', 'Import functionality coming soon!');
+  const handleImportAlarms = async () => {
+    let imported: Alarm[] | null;
+    try {
+      imported = await pickBackup();
+    } catch (error) {
+      Alert.alert('Import failed', error instanceof Error ? error.message : String(error));
+      return;
+    }
+    if (!imported) return; // cancelled
+    const backup = imported;
+
+    const done = (count: number) =>
+      Alert.alert('Import done', `${count} alarm(s) imported.`);
+    Alert.alert(
+      'Import Alarms',
+      `The file has ${backup.length} alarm(s). Replace your ${alarms.length} alarm(s), or add to them?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Replace',
+          style: 'destructive',
+          onPress: async () => done(await importAlarms(backup, 'replace')),
+        },
+        {
+          text: 'Add',
+          onPress: async () => done(await importAlarms(backup, 'add')),
+        },
+      ],
+    );
   };
 
   const SettingsSection = ({
@@ -215,6 +245,19 @@ export default function SettingsScreen() {
                 }
               />
               <SettingsItem
+                icon={<Vibrate size={20} color={colors.primary} />}
+                title="Vibration"
+                subtitle="Vibrate while the alarm rings. Always on if the sound fails"
+                rightElement={
+                  <Switch
+                    value={vibration}
+                    onValueChange={handleVibration}
+                    trackColor={{ false: colors.border, true: colors.primary }}
+                    thumbColor={vibration ? colors.surface : '#f4f3f4'}
+                  />
+                }
+              />
+              <SettingsItem
                 icon={<Maximize size={20} color={colors.primary} />}
                 title="Full-Screen Alarm"
                 subtitle={
@@ -245,82 +288,18 @@ export default function SettingsScreen() {
               />
             </SettingsSection>
 
-            {/* Default Alarm Settings */}
-            <SettingsSection title="Default Alarm Settings">
-              <SettingsItem
-                icon={<Volume2 size={20} color={colors.primary} />}
-                title="Sound"
-                subtitle="Enable sound for new alarms by default"
-                rightElement={
-                  <Switch
-                    value={defaultVolume}
-                    onValueChange={setDefaultVolume}
-                    trackColor={{ false: colors.border, true: colors.primary }}
-                    thumbColor={defaultVolume ? colors.surface : '#f4f3f4'}
-                  />
-                }
-              />
-              <SettingsItem
-                icon={<Vibrate size={20} color={colors.primary} />}
-                title="Vibration"
-                subtitle="Enable vibration for new alarms by default"
-                rightElement={
-                  <Switch
-                    value={defaultVibration}
-                    onValueChange={setDefaultVibration}
-                    trackColor={{ false: colors.border, true: colors.primary }}
-                    thumbColor={defaultVibration ? colors.surface : '#f4f3f4'}
-                  />
-                }
-                showBorder={false}
-              />
-            </SettingsSection>
-
-            {/* Notifications */}
-            <SettingsSection title="Notifications">
-              <SettingsItem
-                icon={<Bell size={20} color={colors.primary} />}
-                title="Push Notifications"
-                subtitle="Receive notifications when alarms go off"
-                rightElement={
-                  <Switch
-                    value={notificationsEnabled}
-                    onValueChange={setNotificationsEnabled}
-                    trackColor={{ false: colors.border, true: colors.primary }}
-                    thumbColor={
-                      notificationsEnabled ? colors.surface : '#f4f3f4'
-                    }
-                  />
-                }
-              />
-              <SettingsItem
-                icon={<Smartphone size={20} color={colors.primary} />}
-                title="Background Mode"
-                subtitle="Keep alarms active when app is closed"
-                rightElement={
-                  <Switch
-                    value={backgroundMode}
-                    onValueChange={setBackgroundMode}
-                    trackColor={{ false: colors.border, true: colors.primary }}
-                    thumbColor={backgroundMode ? colors.surface : '#f4f3f4'}
-                  />
-                }
-                showBorder={false}
-              />
-            </SettingsSection>
-
             {/* Data Management */}
             <SettingsSection title="Data Management">
               <SettingsItem
                 icon={<Upload size={20} color={colors.primary} />}
                 title="Export Alarms"
-                subtitle="Save alarms to file"
+                subtitle="Save a backup file, for example to Drive"
                 onPress={handleExportAlarms}
               />
               <SettingsItem
                 icon={<Download size={20} color={colors.primary} />}
                 title="Import Alarms"
-                subtitle="Load alarms from file"
+                subtitle="Restore alarms from a backup file"
                 onPress={handleImportAlarms}
               />
               <SettingsItem

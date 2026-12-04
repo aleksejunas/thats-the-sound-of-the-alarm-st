@@ -69,6 +69,14 @@ class AlarmModule : Module() {
       AlarmStore.setRisingVolume(context, enabled)
     }
 
+    Function("getVibration") {
+      AlarmStore.vibration(context)
+    }
+
+    Function("setVibration") { enabled: Boolean ->
+      AlarmStore.setVibration(context, enabled)
+    }
+
     Function("isIgnoringBatteryOptimizations") {
       context.getSystemService(PowerManager::class.java)
         .isIgnoringBatteryOptimizations(context.packageName)

@@ -16,6 +16,8 @@ declare class AlarmModule extends NativeModule<AlarmModuleEvents> {
   setAlarms(alarms: NativeAlarm[]): void;
   getRisingVolume(): boolean;
   setRisingVolume(enabled: boolean): void;
+  getVibration(): boolean;
+  setVibration(enabled: boolean): void;
   isIgnoringBatteryOptimizations(): boolean;
   requestIgnoreBatteryOptimizations(): void;
   /** Returns when the timer rings, in epoch millis. */
