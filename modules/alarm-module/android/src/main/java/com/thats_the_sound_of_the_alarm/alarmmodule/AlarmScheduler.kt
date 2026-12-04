@@ -41,7 +41,16 @@ object AlarmScheduler {
     val alarms = AlarmStore.load(context)
     // Remember the ids first, so a crash halfway never leaves alarms we cannot cancel
     prefs.edit().putStringSet(KEY_SCHEDULED_IDS, alarms.map { it.id }.toSet()).commit()
-    alarms.forEach { schedule(context, it.id, it.label, nextTrigger(it)) }
+    alarms.forEach { alarm ->
+      val triggerAt = nextTrigger(alarm)
+      if (triggerAt != null) {
+        schedule(context, alarm.id, alarm.label, triggerAt)
+      } else {
+        // A dated alarm whose time has passed, for example while the phone was off:
+        // it will never ring, so JS switches it off like a one-time alarm that rang
+        AlarmStore.addFiredOneShot(context, alarm.id)
+      }
+    }
 
     AlarmStore.loadSnooze(context)?.let { snooze ->
       if (snooze.triggerAt > System.currentTimeMillis()) {
@@ -65,7 +74,9 @@ object AlarmScheduler {
 
   /** The next alarm or snooze to ring (epoch millis and label), or null. The timer is not an alarm. */
   fun nextAlarm(context: Context): Pair<Long, String>? {
-    val alarms = AlarmStore.load(context).map { nextTrigger(it) to it.label }
+    val alarms = AlarmStore.load(context).mapNotNull { alarm ->
+      nextTrigger(alarm)?.let { it to alarm.label }
+    }
     val snooze = AlarmStore.loadSnooze(context)
       ?.takeIf { it.triggerAt > System.currentTimeMillis() }
       ?.let { it.triggerAt to it.label }
@@ -129,13 +140,22 @@ object AlarmScheduler {
     context.getSystemService(AlarmManager::class.java).cancel(operation(context, id, ""))
   }
 
-  /** Next time this alarm should ring, in epoch millis. */
-  fun nextTrigger(alarm: AlarmSpec, now: Calendar = Calendar.getInstance()): Long {
+  /**
+   * Next time this alarm should ring, in epoch millis.
+   * Null for a dated alarm whose time has passed: it will never ring again.
+   */
+  fun nextTrigger(alarm: AlarmSpec, now: Calendar = Calendar.getInstance()): Long? {
     val candidate = (now.clone() as Calendar).apply {
       set(Calendar.HOUR_OF_DAY, alarm.hour)
       set(Calendar.MINUTE, alarm.minute)
       set(Calendar.SECOND, 0)
       set(Calendar.MILLISECOND, 0)
+    }
+
+    if (alarm.date != null) {
+      val (year, month, day) = alarm.date.split("-").map { it.toInt() }
+      candidate.set(year, month - 1, day)
+      return candidate.timeInMillis.takeIf { candidate.after(now) }
     }
 
     if (alarm.days.isEmpty()) {

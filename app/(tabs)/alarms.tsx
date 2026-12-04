@@ -27,6 +27,9 @@ import { useAlarms } from '../context/AlarmsContext';
 import { useTheme } from '../context/ThemeContext';
 import { Alarm, generateId } from '../../lib/storage';
 import TimePicker from '../components/TimePicker';
+import DateField from '../components/DateField';
+import { formatDate } from '../../lib/alarmDate';
+import { isPast } from '../../lib/timeUntilAlarm';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getThemedColors, switchThumb } from '@/theme/colors';
 import { useNavigation } from '@react-navigation/native';
@@ -109,6 +112,13 @@ export default function AlarmsScreen() {
           'Invalid Time',
           'Please enter a valid time in 24-hour format (HH:MM)',
         );
+        return;
+      }
+
+      const original = alarms.find((a) => a.id === editingAlarmId);
+      const merged = { ...original, ...editedAlarm } as Alarm;
+      if (merged.date && isPast(merged)) {
+        Alert.alert('That time has passed', 'Pick a later date or time.');
         return;
       }
 
@@ -210,7 +220,8 @@ export default function AlarmsScreen() {
                   const newDays = currentDays.includes(day)
                     ? currentDays.filter((d) => d !== day)
                     : inWeekOrder([...currentDays, day]);
-                  setEditedAlarm({ ...editedAlarm, days: newDays });
+                  // Weekdays and a date cannot be combined
+                  setEditedAlarm({ ...editedAlarm, days: newDays, date: undefined });
                 }}
               >
                 <Text
@@ -226,6 +237,20 @@ export default function AlarmsScreen() {
                 </Text>
               </TouchableOpacity>
             ))}
+          </View>
+
+          <View className="mb-3">
+            <DateField
+              date={editedAlarm.date}
+              onDateChange={(date) =>
+                setEditedAlarm({
+                  ...editedAlarm,
+                  date,
+                  days: date ? [] : editedAlarm.days,
+                })
+              }
+              isDarkMode={isDarkMode}
+            />
           </View>
 
           <View className="flex-row justify-end gap-2">
@@ -295,7 +320,22 @@ export default function AlarmsScreen() {
             >
               {item.label}
             </Text>
-            {item.days.length > 0 && (
+            {item.date && (
+              <View className="flex-row mt-2">
+                <View
+                  className="px-2 py-0.5 rounded"
+                  style={{ backgroundColor: colors.background }}
+                >
+                  <Text
+                    className="text-xs font-medium"
+                    style={{ color: colors.text.primary }}
+                  >
+                    {formatDate(item.date)}
+                  </Text>
+                </View>
+              </View>
+            )}
+            {!item.date && item.days.length > 0 && (
               <View className="flex-row flex-wrap mt-2">
                 {inWeekOrder(item.days).map((day) => (
                   <View

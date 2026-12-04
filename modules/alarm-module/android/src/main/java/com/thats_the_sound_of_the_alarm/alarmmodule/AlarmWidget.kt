@@ -47,7 +47,11 @@ class AlarmWidget : AppWidgetProvider() {
       val time = next?.let { DateFormat.getTimeFormat(context).format(Date(it.first)) } ?: "--:--"
       views.setImageViewBitmap(R.id.alarm_widget_time, dotMatrix(context, time))
       val day = next?.let {
-        SimpleDateFormat("EEE", Locale.getDefault()).format(Date(it.first)).uppercase(Locale.getDefault())
+        // The weekday is enough within a week. Further away, show the date
+        val withinWeek = it.first - System.currentTimeMillis() < 6 * 24 * 60 * 60_000L
+        val pattern = if (withinWeek) "EEE" else "d MMM"
+        SimpleDateFormat(pattern, Locale.getDefault()).format(Date(it.first))
+          .uppercase(Locale.getDefault())
       } ?: ""
       views.setTextViewText(R.id.alarm_widget_day, day)
       views.setContentDescription(

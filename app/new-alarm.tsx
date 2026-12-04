@@ -13,6 +13,9 @@ import { useAlarms } from './context/AlarmsContext';
 import { useTheme } from './context/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import TimePicker from './components/TimePicker';
+import DateField from './components/DateField';
+import { formatDate } from '../lib/alarmDate';
+import { isPast } from '../lib/timeUntilAlarm';
 import { getThemedColors } from '@/theme/colors';
 import { generateId } from '../lib/storage';
 
@@ -29,7 +32,11 @@ export default function NewAlarmScreen() {
   const insets = useSafeAreaInsets();
   const colors = getThemedColors(isDarkMode);
 
+  const [date, setDate] = useState<string | undefined>(undefined);
+
+  // Weekdays and a date cannot be combined: picking one clears the other
   const toggleDay = (day: string) => {
+    setDate(undefined);
     setSelectedDays((current) =>
       current.includes(day)
         ? current.filter((d) => d !== day)
@@ -61,6 +68,11 @@ export default function NewAlarmScreen() {
       return;
     }
 
+    if (date && isPast({ time, days: [], date })) {
+      Alert.alert('That time has passed', 'Pick a later date or time.');
+      return;
+    }
+
     setIsSaving(true);
 
     // Create the alarm object - use our simple ID generator instead of uuid
@@ -68,7 +80,8 @@ export default function NewAlarmScreen() {
       id: generateId(),
       time,
       label: label || 'Alarm',
-      days: DAYS.filter((d) => selectedDays.includes(d)), // week order
+      days: date ? [] : DAYS.filter((d) => selectedDays.includes(d)), // week order
+      ...(date ? { date } : {}),
       enabled: true,
     };
 
@@ -208,10 +221,27 @@ export default function NewAlarmScreen() {
           </View>
 
           <Text
-            className="mt-2 text-center"
+            className="mt-2 mb-1 text-center"
+            style={{ color: colors.text.muted }}
+          >
+            or ring once on a set day
+          </Text>
+          <DateField
+            date={date}
+            onDateChange={(value) => {
+              setDate(value);
+              if (value) setSelectedDays([]);
+            }}
+            isDarkMode={isDarkMode}
+          />
+
+          <Text
+            className="mt-3 text-center"
             style={{ color: colors.text.secondary }}
           >
-            {selectedDays.length === 0
+            {date
+              ? `Alarm will ring once, on ${formatDate(date)}`
+              : selectedDays.length === 0
               ? 'Alarm will ring only once'
               : selectedDays.length === 7
               ? 'Alarm will ring every day'

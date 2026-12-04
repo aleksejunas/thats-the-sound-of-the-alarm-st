@@ -24,6 +24,7 @@ class AlarmRecord : Record {
   @Field val minute: Int = 0
   @Field val days: List<Int> = emptyList()
   @Field val label: String = "Alarm"
+  @Field val date: String? = null // "yyyy-MM-dd": ring once on that day
 }
 
 class AlarmModule : Module() {
@@ -55,7 +56,7 @@ class AlarmModule : Module() {
 
     // The full list of enabled alarms. Replaces whatever was scheduled before.
     Function("setAlarms") { alarms: List<AlarmRecord> ->
-      val specs = alarms.map { AlarmSpec(it.id, it.hour, it.minute, it.days, it.label) }
+      val specs = alarms.map { AlarmSpec(it.id, it.hour, it.minute, it.days, it.label, it.date) }
       AlarmStore.save(context, specs)
       AlarmScheduler.scheduleAll(context)
       Log.d(TAG, "setAlarms: saved and scheduled ${specs.size} alarms")

@@ -2,6 +2,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Alarm } from './storage';
+import { isDateString } from './alarmDate';
 
 const BACKUP_VERSION = 1;
 const VALID_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -68,6 +69,7 @@ function isAlarm(value: unknown): value is Alarm {
     typeof a.label === 'string' &&
     typeof a.enabled === 'boolean' &&
     Array.isArray(a.days) &&
-    a.days.every((d) => VALID_DAYS.includes(d))
+    a.days.every((d) => VALID_DAYS.includes(d)) &&
+    (a.date === undefined || isDateString(a.date))
   );
 }

@@ -6,6 +6,7 @@ export type NativeAlarm = {
   minute: number;
   days: number[]; // Calendar: 1 = Sun ... 7 = Sat, empty = one-time
   label: string;
+  date?: string; // "yyyy-mm-dd": ring once on that day
 };
 
 type AlarmModuleEvents = {

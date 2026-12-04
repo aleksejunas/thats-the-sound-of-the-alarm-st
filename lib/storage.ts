@@ -6,6 +6,7 @@ export interface Alarm {
   label: string;
   enabled: boolean;
   days: string[];
+  date?: string; // "yyyy-mm-dd": rings once on that day, days is then empty
 }
 
 const ALARMS_STORAGE_KEY = '@alarms';

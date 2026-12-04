@@ -23,7 +23,11 @@ const toNativeAlarm = (alarm: Alarm): NativeAlarm => {
     id: alarm.id,
     hour,
     minute,
-    days: alarm.days.map((d) => DAY_TO_CALENDAR[d]).filter(Boolean),
+    // A dated alarm rings once on that day, so it has no weekdays
+    days: alarm.date
+      ? []
+      : alarm.days.map((d) => DAY_TO_CALENDAR[d]).filter(Boolean),
+    date: alarm.date,
     label: alarm.label || 'Alarm',
   };
 };
