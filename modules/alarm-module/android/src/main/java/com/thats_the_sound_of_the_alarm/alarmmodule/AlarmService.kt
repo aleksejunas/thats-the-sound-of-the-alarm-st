@@ -137,6 +137,7 @@ class AlarmService : Service() {
     startSound(fade)
     startVibration(fade)
     handler.postDelayed(::autoStop, AUTO_STOP_MILLIS)
+    openAlarmScreen()
 
     if (id == null) return
     if (id == AlarmScheduler.SNOOZE_ID) notificationManager().cancel(SNOOZE_NOTIFICATION)
@@ -248,6 +249,24 @@ class AlarmService : Service() {
     stopSelf()
   }
 
+  /**
+   * With the screen on, Android shows a small notification instead of the full-screen alarm,
+   * and after a reboot the PIN pad hides it. Try to open the alarm screen directly as well.
+   * Android may refuse; then the notification is still there.
+   */
+  private fun openAlarmScreen() {
+    try {
+      startActivity(alarmScreenIntent())
+    } catch (e: Exception) {
+      Log.w(TAG, "Could not open the alarm screen directly", e)
+    }
+  }
+
+  private fun alarmScreenIntent() =
+    Intent(this, AlarmActivity::class.java)
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      .putExtra(AlarmScheduler.EXTRA_LABEL, label)
+
   private fun autoStop() {
     if (!isRinging) return
     val time = DateFormat.getTimeFormat(this).format(Date())
@@ -301,9 +320,7 @@ class AlarmService : Service() {
     val alarmScreen = PendingIntent.getActivity(
       this,
       0,
-      Intent(this, AlarmActivity::class.java)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        .putExtra(AlarmScheduler.EXTRA_LABEL, label),
+      alarmScreenIntent(),
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
     return NotificationCompat.Builder(this, RINGING_CHANNEL)
