@@ -115,9 +115,11 @@ export default function AlarmsScreen() {
       alarm.time.includes(searchQuery),
   );
 
-  // Group alarms by priority (enabled ones first)
-  const priorityAlarms = filteredAlarms.filter((alarm) => alarm.enabled);
-  const otherAlarms = filteredAlarms.filter((alarm) => !alarm.enabled);
+  // One list sorted by time. Alarms stay in place when switched on or off,
+  // so the next tap never lands on a different alarm. "HH:MM" sorts as text.
+  const sortedAlarms = [...filteredAlarms].sort((a, b) =>
+    a.time.localeCompare(b.time),
+  );
 
   if (isLoading) {
     return (
@@ -391,14 +393,11 @@ export default function AlarmsScreen() {
         </View>
 
         <SectionList
-          sections={[
-            ...(priorityAlarms.length > 0
-              ? [{ title: 'Active Alarms', data: priorityAlarms }]
-              : []),
-            ...(otherAlarms.length > 0
-              ? [{ title: 'Inactive Alarms', data: otherAlarms }]
-              : []),
-          ]}
+          sections={
+            sortedAlarms.length > 0
+              ? [{ title: 'Alarms', data: sortedAlarms }]
+              : []
+          }
           keyExtractor={(item) => item.id}
           extraData={{ editingAlarmId, editedAlarm, selectedAlarms }}
           renderItem={({ item }) => renderAlarmItem({ item })}
