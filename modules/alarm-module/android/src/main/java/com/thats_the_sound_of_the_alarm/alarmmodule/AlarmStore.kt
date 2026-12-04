@@ -16,8 +16,7 @@ object AlarmStore {
   private const val KEY_RISING_VOLUME = "rising_volume"
   private const val KEY_TIMER_END = "timer_end"
 
-  private fun prefs(context: Context) =
-    context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+  private fun prefs(context: Context) = DeviceStorage.prefs(context, PREFS_NAME)
 
   fun save(context: Context, alarms: List<AlarmSpec>) {
     val json = JSONArray(alarms.map { it.toJson() })

@@ -25,7 +25,7 @@ object AlarmScheduler {
   @Synchronized
   fun scheduleAll(context: Context) {
     val alarmManager = context.getSystemService(AlarmManager::class.java)
-    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    val prefs = DeviceStorage.prefs(context, PREFS_NAME)
 
     val previousIds = prefs.getStringSet(KEY_SCHEDULED_IDS, emptySet())!!
     previousIds.forEach { id -> alarmManager.cancel(operation(context, id, "")) }

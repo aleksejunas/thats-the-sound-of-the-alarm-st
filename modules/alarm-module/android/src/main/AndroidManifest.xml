@@ -13,12 +13,16 @@
   <application>
     <receiver
       android:name="com.thats_the_sound_of_the_alarm.alarmmodule.AlarmReceiver"
+      android:directBootAware="true"
       android:exported="false" />
 
     <receiver
       android:name="com.thats_the_sound_of_the_alarm.alarmmodule.BootReceiver"
+      android:directBootAware="true"
       android:exported="false">
       <intent-filter>
+        <!-- Arrives before the first unlock, so alarms ring even if nobody unlocks the phone -->
+        <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
         <action android:name="android.intent.action.BOOT_COMPLETED" />
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
         <action android:name="android.intent.action.TIME_SET" />
@@ -28,11 +32,13 @@
 
     <service
       android:name="com.thats_the_sound_of_the_alarm.alarmmodule.AlarmService"
+      android:directBootAware="true"
       android:exported="false"
       android:foregroundServiceType="mediaPlayback" />
 
     <activity
       android:name="com.thats_the_sound_of_the_alarm.alarmmodule.AlarmActivity"
+      android:directBootAware="true"
       android:excludeFromRecents="true"
       android:exported="false"
       android:launchMode="singleInstance"
