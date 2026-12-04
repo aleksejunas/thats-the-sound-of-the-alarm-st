@@ -124,6 +124,7 @@ publiseres.
 ---
 
 ## Senere (ikke nødvendig)
+- Volumknappene stopper eller slumrer alarmen. Etter en restart vises **Stop** først når PIN-koden er tastet, mens lyden kommer før. Test først om knappene virker før opplåsing.
 
 - Velge egen alarmlyd.
 - Velge snooze-lengde.
