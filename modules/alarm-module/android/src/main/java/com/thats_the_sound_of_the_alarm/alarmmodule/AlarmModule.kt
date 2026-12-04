@@ -77,6 +77,20 @@ class AlarmModule : Module() {
       openBatteryRequest()
     }
 
+    // Returns when the timer rings, in epoch millis
+    Function("startTimer") { seconds: Double ->
+      AlarmScheduler.startTimer(context, seconds.toLong()).toDouble()
+    }
+
+    Function("cancelTimer") {
+      AlarmScheduler.cancelTimer(context)
+    }
+
+    // Epoch millis, or null when no timer runs
+    Function("getTimerEnd") {
+      AlarmStore.timerEnd(context)?.toDouble()
+    }
+
     Function("getFiredOneShots") {
       AlarmStore.firedOneShots(context).toList()
     }

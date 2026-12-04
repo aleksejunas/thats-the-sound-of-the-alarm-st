@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform } from 'react-native';
-import { Clock, List, Timer } from 'lucide-react-native';
+import { Clock, Hourglass, List, Timer } from 'lucide-react-native';
 import { Tabs } from 'expo-router';
 import DrawerLayout from '../components/SidebarLayout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,6 +23,7 @@ export default function TabLayout() {
           <Tabs.Screen name="index" />
           <Tabs.Screen name="alarms" />
           <Tabs.Screen name="focus" />
+          <Tabs.Screen name="timer" />
           <Tabs.Screen name="main-clock" />
         </Tabs>
       </DrawerLayout>
@@ -55,6 +56,13 @@ export default function TabLayout() {
         options={{
           title: 'Focus',
           tabBarIcon: ({ color }) => <Timer size={24} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="timer"
+        options={{
+          title: 'Timer',
+          tabBarIcon: ({ color }) => <Hourglass size={24} color={color} />,
         }}
       />
       <Tabs.Screen

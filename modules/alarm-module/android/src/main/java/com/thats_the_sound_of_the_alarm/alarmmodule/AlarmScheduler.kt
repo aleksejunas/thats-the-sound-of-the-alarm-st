@@ -15,6 +15,7 @@ object AlarmScheduler {
   const val EXTRA_ALARM_ID = "alarm_id"
   const val EXTRA_LABEL = "label"
   const val SNOOZE_ID = "snooze"
+  const val TIMER_ID = "timer"
   const val SNOOZE_MINUTES = 9
 
   private const val PREFS_NAME = "alarm_scheduler"
@@ -45,6 +46,14 @@ object AlarmScheduler {
         AlarmStore.saveSnooze(context, null)
       }
     }
+
+    AlarmStore.timerEnd(context)?.let { endAt ->
+      if (endAt > System.currentTimeMillis()) {
+        schedule(context, TIMER_ID, "Timer", endAt)
+      } else {
+        AlarmStore.setTimerEnd(context, null)
+      }
+    }
   }
 
   /** Called when an alarm rings: one-time alarms are removed, recurring ones get their next time. */
@@ -52,6 +61,10 @@ object AlarmScheduler {
   fun onAlarmFired(context: Context, id: String) {
     if (id == SNOOZE_ID) {
       AlarmStore.saveSnooze(context, null)
+      return
+    }
+    if (id == TIMER_ID) {
+      AlarmStore.setTimerEnd(context, null)
       return
     }
     val (fired, remaining) = AlarmStore.load(context).partition { it.id == id && it.days.isEmpty() }
@@ -75,6 +88,21 @@ object AlarmScheduler {
   fun cancelSnooze(context: Context) {
     AlarmStore.saveSnooze(context, null)
     context.getSystemService(AlarmManager::class.java).cancel(operation(context, SNOOZE_ID, ""))
+  }
+
+  /** Ring "Timer" in [seconds]. Replaces a running timer. Returns the time it will ring. */
+  @Synchronized
+  fun startTimer(context: Context, seconds: Long): Long {
+    val endAt = System.currentTimeMillis() + seconds * 1000L
+    AlarmStore.setTimerEnd(context, endAt)
+    schedule(context, TIMER_ID, "Timer", endAt)
+    return endAt
+  }
+
+  @Synchronized
+  fun cancelTimer(context: Context) {
+    AlarmStore.setTimerEnd(context, null)
+    context.getSystemService(AlarmManager::class.java).cancel(operation(context, TIMER_ID, ""))
   }
 
   /** Next time this alarm should ring, in epoch millis. */

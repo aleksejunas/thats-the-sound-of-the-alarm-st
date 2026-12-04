@@ -14,6 +14,7 @@ object AlarmStore {
   private const val KEY_FIRED = "fired_one_shots"
   private const val KEY_SNOOZE = "snooze"
   private const val KEY_RISING_VOLUME = "rising_volume"
+  private const val KEY_TIMER_END = "timer_end"
 
   private fun prefs(context: Context) =
     context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -46,6 +47,14 @@ object AlarmStore {
 
   fun setRisingVolume(context: Context, enabled: Boolean) {
     prefs(context).edit().putBoolean(KEY_RISING_VOLUME, enabled).commit()
+  }
+
+  /** When the countdown timer rings (epoch millis), or null when no timer runs. */
+  fun timerEnd(context: Context): Long? =
+    prefs(context).getLong(KEY_TIMER_END, 0L).takeIf { it > 0L }
+
+  fun setTimerEnd(context: Context, endAt: Long?) {
+    prefs(context).edit().putLong(KEY_TIMER_END, endAt ?: 0L).commit()
   }
 
   fun loadSnooze(context: Context): Snooze? {

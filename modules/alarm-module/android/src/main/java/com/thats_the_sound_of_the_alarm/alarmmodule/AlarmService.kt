@@ -119,18 +119,20 @@ class AlarmService : Service() {
         0
       },
     )
-    startSound()
-    startVibration()
+    val id = intent?.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
+    // A timer is a reminder you are awake for: full volume at once
+    val rising = id != AlarmScheduler.TIMER_ID && AlarmStore.risingVolume(this)
+    startSound(rising)
+    startVibration(rising)
 
-    val id = intent?.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID) ?: return
+    if (id == null) return
     if (id == AlarmScheduler.SNOOZE_ID) notificationManager().cancel(SNOOZE_NOTIFICATION)
     AlarmScheduler.onAlarmFired(this, id)
     onFired?.invoke()
   }
 
-  private fun startSound() {
+  private fun startSound(rising: Boolean) {
     if (player != null) return
-    val rising = AlarmStore.risingVolume(this)
     player = createPlayer(rising) { player ->
       resources.openRawResourceFd(R.raw.morning_birds).use {
         player.setDataSource(it.fileDescriptor, it.startOffset, it.length)
@@ -176,7 +178,7 @@ class AlarmService : Service() {
   }
 
   @Suppress("DEPRECATION")
-  private fun startVibration() {
+  private fun startVibration(rising: Boolean) {
     if (vibrator != null) return
     val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       getSystemService(VibratorManager::class.java).defaultVibrator
@@ -186,7 +188,7 @@ class AlarmService : Service() {
     this.vibrator = vibrator
 
     // Without sound there is nothing gentle to wait for: vibrate at once
-    if (player != null && AlarmStore.risingVolume(this)) {
+    if (player != null && rising) {
       val startAt = SystemClock.elapsedRealtime() + VIBRATION_DELAY_MILLIS
       handler.postDelayed({ risingVibration(startAt) }, VIBRATION_DELAY_MILLIS)
     } else {

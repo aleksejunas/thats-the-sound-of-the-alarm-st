@@ -18,6 +18,11 @@ declare class AlarmModule extends NativeModule<AlarmModuleEvents> {
   setRisingVolume(enabled: boolean): void;
   isIgnoringBatteryOptimizations(): boolean;
   requestIgnoreBatteryOptimizations(): void;
+  /** Returns when the timer rings, in epoch millis. */
+  startTimer(seconds: number): number;
+  cancelTimer(): void;
+  /** Epoch millis, or null when no timer runs. */
+  getTimerEnd(): number | null;
   getFiredOneShots(): string[];
   clearFiredOneShots(ids: string[]): void;
 }
