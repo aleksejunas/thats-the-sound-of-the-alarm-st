@@ -137,10 +137,13 @@ Google krever skjemaer for tre ting appen bruker:
 
 ## Senere (ikke nødvendig)
 
+- En ekstra widget i vanlig Android-stil (Material You) for telefoner som ikke
+  er Nothing. Den bruker systemfargene fra bakgrunnsbildet og vanlig skrift i
+  stedet for prikkskrift. Begge widgetene ligger i widgetlista, så brukeren
+  velger selv.
 - Volumknappene stopper eller slumrer alarmen. Etter en restart vises **Stop**
   først når PIN-koden er tastet, mens lyden kommer før. Test først om knappene
   virker før opplåsing.
-
 - Velge egen alarmlyd.
 - Velge snooze-lengde.
 - Oversettelse til norsk (i18n).
