@@ -16,6 +16,7 @@ import {
   Clock,
   // CheckSquare,
   Edit,
+  Copy,
   // WindArrowDown,
   Settings,
   Icon,
@@ -24,7 +25,7 @@ import { Link, router } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
 import { useAlarms } from '../context/AlarmsContext';
 import { useTheme } from '../context/ThemeContext';
-import { Alarm } from '../../lib/storage';
+import { Alarm, generateId } from '../../lib/storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getThemedColors } from '@/theme/colors';
 import { useNavigation } from '@react-navigation/native';
@@ -43,6 +44,7 @@ export default function AlarmsScreen() {
     toggleAlarm,
     deleteMultipleAlarms,
     updateAlarm,
+    createAlarm,
   } = useAlarms();
   const { isDarkMode } = useTheme();
   const colors = getThemedColors(isDarkMode);
@@ -82,6 +84,14 @@ export default function AlarmsScreen() {
       setEditedAlarm({ ...alarmToEdit });
       console.log('Editing alarm:', alarmToEdit);
     }
+  };
+
+  // Copy an alarm and open the copy for editing, so it can be changed right away
+  const handleDuplicateAlarm = async (alarm: Alarm) => {
+    const copy = { ...alarm, id: generateId(), label: `${alarm.label} (copy)` };
+    await createAlarm(copy);
+    setEditingAlarmId(copy.id);
+    setEditedAlarm({ ...copy });
   };
 
   const validateTime = (timeString: string): boolean => {
@@ -334,6 +344,13 @@ export default function AlarmsScreen() {
               }
               style={{ marginRight: 8 }}
             />
+            <TouchableOpacity
+              className="p-2"
+              accessibilityLabel="Duplicate alarm"
+              onPress={() => handleDuplicateAlarm(item)}
+            >
+              <Copy size={18} color={colors.text.muted} />
+            </TouchableOpacity>
             <TouchableOpacity
               className="p-2"
               onPress={() => handleEditAlarm(item.id)}

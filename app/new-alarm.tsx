@@ -14,16 +14,10 @@ import { useTheme } from './context/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ReactNativeDatePicker from './components/ReactNativeDatePicker';
 import { getThemedColors } from '@/theme/colors';
+import { generateId } from '../lib/storage';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-// Simple function to generate a random ID without crypto
-const generateId = () => {
-  return (
-    Math.random().toString(36).substring(2, 15) +
-    Math.random().toString(36).substring(2, 15)
-  );
-};
 
 export default function NewAlarmScreen() {
   const [time, setTime] = useState('07:00');

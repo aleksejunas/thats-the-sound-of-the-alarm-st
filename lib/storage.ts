@@ -81,6 +81,11 @@ export async function saveAlarms(alarms: Alarm[]): Promise<void> {
   }
 }
 
+/** A random id, without needing crypto. */
+export const generateId = () =>
+  Math.random().toString(36).substring(2, 15) +
+  Math.random().toString(36).substring(2, 15);
+
 export async function addAlarm(alarm: Omit<Alarm, 'id'>): Promise<Alarm> {
   const alarms = await getAlarms();
   const newAlarm = {
