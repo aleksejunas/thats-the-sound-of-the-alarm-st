@@ -101,6 +101,30 @@ class AlarmModule : Module() {
       AlarmStore.timerEnd(context)?.toDouble()
     }
 
+    // The focus timer: its own countdown, so it never replaces the Timer tab's
+    Function("startFocusTimer") { seconds: Double, label: String ->
+      AlarmScheduler.startTimer(
+        context,
+        seconds.toLong(),
+        AlarmScheduler.FOCUS_ID,
+        label,
+      ).toDouble()
+    }
+
+    Function("cancelFocusTimer") {
+      AlarmScheduler.cancelTimer(context, AlarmScheduler.FOCUS_ID)
+    }
+
+    // { endAt, label }, or null when the focus timer does not run
+    Function("getFocusTimer") {
+      AlarmStore.timerEnd(context, AlarmScheduler.FOCUS_ID)?.let {
+        mapOf(
+          "endAt" to it.toDouble(),
+          "label" to AlarmStore.timerLabel(context, AlarmScheduler.FOCUS_ID),
+        )
+      }
+    }
+
     // Android 14+ can block full-screen alarms. Then only a small notification shows.
     Function("canUseFullScreenIntent") {
       Build.VERSION.SDK_INT < 34 ||

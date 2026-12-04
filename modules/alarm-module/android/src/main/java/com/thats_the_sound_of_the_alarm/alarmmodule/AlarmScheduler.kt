@@ -16,6 +16,10 @@ object AlarmScheduler {
   const val EXTRA_LABEL = "label"
   const val SNOOZE_ID = "snooze"
   const val TIMER_ID = "timer"
+  const val FOCUS_ID = "focus"
+
+  /** Countdown timers: the Timer tab and the focus timer. They never repeat. */
+  val TIMER_IDS = listOf(TIMER_ID, FOCUS_ID)
   const val SNOOZE_MINUTES = 9
 
   private const val PREFS_NAME = "alarm_scheduler"
@@ -47,11 +51,12 @@ object AlarmScheduler {
       }
     }
 
-    AlarmStore.timerEnd(context)?.let { endAt ->
+    for (id in TIMER_IDS) {
+      val endAt = AlarmStore.timerEnd(context, id) ?: continue
       if (endAt > System.currentTimeMillis()) {
-        schedule(context, TIMER_ID, "Timer", endAt)
+        schedule(context, id, AlarmStore.timerLabel(context, id), endAt)
       } else {
-        AlarmStore.setTimerEnd(context, null)
+        AlarmStore.setTimerEnd(context, null, id)
       }
     }
 
@@ -75,8 +80,8 @@ object AlarmScheduler {
       AlarmWidget.updateAll(context)
       return
     }
-    if (id == TIMER_ID) {
-      AlarmStore.setTimerEnd(context, null)
+    if (id in TIMER_IDS) {
+      AlarmStore.setTimerEnd(context, null, id)
       return
     }
     val (fired, remaining) = AlarmStore.load(context).partition { it.id == id && it.days.isEmpty() }
@@ -104,19 +109,24 @@ object AlarmScheduler {
     AlarmWidget.updateAll(context)
   }
 
-  /** Ring "Timer" in [seconds]. Replaces a running timer. Returns the time it will ring. */
+  /** Ring [label] in [seconds]. Replaces the same timer if it runs. Returns when it rings. */
   @Synchronized
-  fun startTimer(context: Context, seconds: Long): Long {
+  fun startTimer(
+    context: Context,
+    seconds: Long,
+    id: String = TIMER_ID,
+    label: String = "Timer",
+  ): Long {
     val endAt = System.currentTimeMillis() + seconds * 1000L
-    AlarmStore.setTimerEnd(context, endAt)
-    schedule(context, TIMER_ID, "Timer", endAt)
+    AlarmStore.setTimerEnd(context, endAt, id, label)
+    schedule(context, id, label, endAt)
     return endAt
   }
 
   @Synchronized
-  fun cancelTimer(context: Context) {
-    AlarmStore.setTimerEnd(context, null)
-    context.getSystemService(AlarmManager::class.java).cancel(operation(context, TIMER_ID, ""))
+  fun cancelTimer(context: Context, id: String = TIMER_ID) {
+    AlarmStore.setTimerEnd(context, null, id)
+    context.getSystemService(AlarmManager::class.java).cancel(operation(context, id, ""))
   }
 
   /** Next time this alarm should ring, in epoch millis. */

@@ -130,7 +130,7 @@ class AlarmService : Service() {
     val id = intent?.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
     // A timer is a reminder you are awake for: full volume at once
     val fade = when {
-      id == AlarmScheduler.TIMER_ID -> TIMER_FADE
+      id in AlarmScheduler.TIMER_IDS -> TIMER_FADE
       AlarmStore.risingVolume(this) -> ALARM_FADE
       else -> null // full volume at once
     }

@@ -15,7 +15,6 @@ object AlarmStore {
   private const val KEY_SNOOZE = "snooze"
   private const val KEY_RISING_VOLUME = "rising_volume"
   private const val KEY_VIBRATION = "vibration"
-  private const val KEY_TIMER_END = "timer_end"
 
   private fun prefs(context: Context) = DeviceStorage.prefs(context, PREFS_NAME)
 
@@ -56,12 +55,26 @@ object AlarmStore {
     prefs(context).edit().putBoolean(KEY_VIBRATION, enabled).commit()
   }
 
-  /** When the countdown timer rings (epoch millis), or null when no timer runs. */
-  fun timerEnd(context: Context): Long? =
-    prefs(context).getLong(KEY_TIMER_END, 0L).takeIf { it > 0L }
+  /**
+   * When a countdown timer rings (epoch millis), or null when it does not run.
+   * [id] is AlarmScheduler.TIMER_ID or FOCUS_ID; the timer key stays "timer_end".
+   */
+  fun timerEnd(context: Context, id: String = AlarmScheduler.TIMER_ID): Long? =
+    prefs(context).getLong("${id}_end", 0L).takeIf { it > 0L }
 
-  fun setTimerEnd(context: Context, endAt: Long?) {
-    prefs(context).edit().putLong(KEY_TIMER_END, endAt ?: 0L).commit()
+  fun timerLabel(context: Context, id: String): String =
+    prefs(context).getString("${id}_label", null) ?: "Timer"
+
+  fun setTimerEnd(
+    context: Context,
+    endAt: Long?,
+    id: String = AlarmScheduler.TIMER_ID,
+    label: String = "Timer",
+  ) {
+    prefs(context).edit()
+      .putLong("${id}_end", endAt ?: 0L)
+      .putString("${id}_label", label)
+      .commit()
   }
 
   fun loadSnooze(context: Context): Snooze? {

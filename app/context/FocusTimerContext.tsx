@@ -1,10 +1,18 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { AppState, AppStateStatus } from 'react-native';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
+import { AppState } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import AlarmModule from '../../modules/alarm-module';
 
 type TimerStatus = 'idle' | 'running' | 'paused' | 'completed';
 
 type FocusTimerContextType = {
-  time: number; // in seconds
+  time: number; // seconds left
   status: TimerStatus;
   focusDuration: number; // in minutes
   breakDuration: number; // in minutes
@@ -17,148 +25,145 @@ type FocusTimerContextType = {
   setBreakDuration: (minutes: number) => void;
 };
 
+// Shown on the alarm screen. The label also tells which phase was running
+// when the app restarts.
+const FOCUS_LABEL = 'Focus session done';
+const BREAK_LABEL = 'Break is over';
+const DURATIONS_KEY = '@focus-durations';
+
 const FocusTimerContext = createContext<FocusTimerContextType | null>(null);
 
+/**
+ * The native module owns the countdown, so it rings even when the app is
+ * closed. This context only shows the time left until the stored end time.
+ */
 export const FocusTimerProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [time, setTime] = useState<number>(25 * 60); // Default 25 minutes in seconds
+  const [focusDuration, setFocusDurationState] = useState(25);
+  const [breakDuration, setBreakDurationState] = useState(5);
+  const [isBreak, setIsBreak] = useState(false);
   const [status, setStatus] = useState<TimerStatus>('idle');
-  const [focusDuration, setFocusDuration] = useState<number>(25); // 25 minutes default
-  const [breakDuration, setBreakDuration] = useState<number>(5); // 5 minutes default
-  const [isBreak, setIsBreak] = useState<boolean>(false);
-  
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const appState = useRef(AppState.currentState);
-  const lastActiveTime = useRef<number | null>(null);
+  const [endAt, setEndAt] = useState<number | null>(null);
+  const [remaining, setRemaining] = useState(25 * 60); // when not running
+  const [now, setNow] = useState(Date.now());
 
-  // Handle app state changes (background/foreground)
+  const phaseSeconds = useCallback(
+    (breakPhase: boolean) => (breakPhase ? breakDuration : focusDuration) * 60,
+    [breakDuration, focusDuration],
+  );
+
+  // The time is up: get the next phase ready, like a Pomodoro timer does
+  const finish = useCallback(() => {
+    const nextIsBreak = !isBreak;
+    setEndAt(null);
+    setIsBreak(nextIsBreak);
+    setRemaining(phaseSeconds(nextIsBreak));
+    setStatus('completed');
+  }, [isBreak, phaseSeconds]);
+
+  // On start: load saved lengths, and pick up a timer that runs in native
   useEffect(() => {
-    const handleAppStateChange = (nextAppState: AppStateStatus) => {
-      if (status === 'running') {
-        if (appState.current === 'active' && nextAppState.match(/inactive|background/)) {
-          // App is going to background
-          lastActiveTime.current = Date.now();
-          if (timerRef.current) {
-            clearInterval(timerRef.current);
-            timerRef.current = null;
-          }
-        } else if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
-          // App is coming to foreground
-          if (lastActiveTime.current) {
-            const timePassed = Math.floor((Date.now() - lastActiveTime.current) / 1000);
-            setTime((prev) => Math.max(0, prev - timePassed));
-            startTimerInterval();
-          }
-        }
-      }
-      appState.current = nextAppState;
-    };
-
-    const subscription = AppState.addEventListener('change', handleAppStateChange);
-    return () => {
-      subscription.remove();
-    };
-  }, [status]);
-
-  // Clear timer on unmount
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-      }
-    };
+    AsyncStorage.getItem(DURATIONS_KEY)
+      .then((raw) => {
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (typeof saved.focus === 'number') setFocusDurationState(saved.focus);
+        if (typeof saved.break === 'number') setBreakDurationState(saved.break);
+        if (typeof saved.focus === 'number') setRemaining(saved.focus * 60);
+      })
+      .catch(() => {}); // defaults are fine
+    const running = AlarmModule.getFocusTimer();
+    if (running && running.endAt > Date.now()) {
+      setIsBreak(running.label === BREAK_LABEL);
+      setEndAt(running.endAt);
+      setStatus('running');
+    }
   }, []);
 
-  // Timer running effect
+  // Redraw while running. The time left is always counted from endAt
   useEffect(() => {
-    if (status === 'running') {
-      startTimerInterval();
-    } else if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
+    if (status !== 'running' || endAt === null) return;
+    const interval = setInterval(() => {
+      setNow(Date.now());
+      if (Date.now() >= endAt) finish();
+    }, 250);
+    return () => clearInterval(interval);
+  }, [status, endAt, finish]);
 
-    return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
+  // Native rang (or the app was closed meanwhile): see if the timer is done
+  useEffect(() => {
+    const check = () => {
+      if (status === 'running' && AlarmModule.getFocusTimer() === null) {
+        finish();
       }
     };
-  }, [status]);
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') check();
+    });
+    const fired = AlarmModule.addListener('onAlarmFired', check);
+    return () => {
+      appState.remove();
+      fired.remove();
+    };
+  }, [status, finish]);
 
-  // Check if timer is completed
-  useEffect(() => {
-    if (time <= 0 && status === 'running') {
-      setStatus('completed');
-      if (isBreak) {
-        // Switch to focus mode after break
-        setIsBreak(false);
-        setTime(focusDuration * 60);
-      } else {
-        // Switch to break mode
-        setIsBreak(true);
-        setTime(breakDuration * 60);
-      }
-    }
-  }, [time, status, isBreak, focusDuration, breakDuration]);
-
-  const startTimerInterval = () => {
-    if (!timerRef.current) {
-      timerRef.current = setInterval(() => {
-        setTime((prevTime) => {
-          const newTime = prevTime - 1;
-          return newTime >= 0 ? newTime : 0;
-        });
-      }, 1000);
-    }
+  const saveDurations = (focus: number, breakMinutes: number) => {
+    AsyncStorage.setItem(
+      DURATIONS_KEY,
+      JSON.stringify({ focus, break: breakMinutes }),
+    ).catch(() => {});
   };
 
   const startTimer = () => {
-    if (status === 'idle' && !isBreak) {
-      setTime(focusDuration * 60);
-    } else if (status === 'idle' && isBreak) {
-      setTime(breakDuration * 60);
-    }
+    const seconds = remaining > 0 ? remaining : phaseSeconds(isBreak);
+    setNow(Date.now());
+    setEndAt(
+      AlarmModule.startFocusTimer(seconds, isBreak ? BREAK_LABEL : FOCUS_LABEL),
+    );
     setStatus('running');
   };
 
   const pauseTimer = () => {
+    if (endAt !== null) {
+      setRemaining(Math.max(0, Math.ceil((endAt - Date.now()) / 1000)));
+    }
+    AlarmModule.cancelFocusTimer();
+    setEndAt(null);
     setStatus('paused');
   };
 
   const resetTimer = () => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    setTime(isBreak ? breakDuration * 60 : focusDuration * 60);
+    AlarmModule.cancelFocusTimer();
+    setEndAt(null);
+    setRemaining(phaseSeconds(isBreak));
     setStatus('idle');
   };
 
   const skipToBreak = () => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
+    AlarmModule.cancelFocusTimer();
+    setEndAt(null);
     setIsBreak(!isBreak);
-    setTime(!isBreak ? breakDuration * 60 : focusDuration * 60);
+    setRemaining(phaseSeconds(!isBreak));
     setStatus('idle');
   };
 
-  const handleSetFocusDuration = (minutes: number) => {
-    setFocusDuration(minutes);
-    if (!isBreak && status === 'idle') {
-      setTime(minutes * 60);
-    }
+  const setFocusDuration = (minutes: number) => {
+    setFocusDurationState(minutes);
+    saveDurations(minutes, breakDuration);
+    if (!isBreak && status === 'idle') setRemaining(minutes * 60);
   };
 
-  const handleSetBreakDuration = (minutes: number) => {
-    setBreakDuration(minutes);
-    if (isBreak && status === 'idle') {
-      setTime(minutes * 60);
-    }
+  const setBreakDuration = (minutes: number) => {
+    setBreakDurationState(minutes);
+    saveDurations(focusDuration, minutes);
+    if (isBreak && status === 'idle') setRemaining(minutes * 60);
   };
+
+  const time =
+    status === 'running' && endAt !== null
+      ? Math.max(0, Math.ceil((endAt - now) / 1000))
+      : remaining;
 
   return (
     <FocusTimerContext.Provider
@@ -172,8 +177,8 @@ export const FocusTimerProvider: React.FC<{ children: React.ReactNode }> = ({
         pauseTimer,
         resetTimer,
         skipToBreak,
-        setFocusDuration: handleSetFocusDuration,
-        setBreakDuration: handleSetBreakDuration,
+        setFocusDuration,
+        setBreakDuration,
       }}
     >
       {children}
@@ -189,5 +194,4 @@ export const useFocusTimer = () => {
   return context;
 };
 
-// Add default export
 export default FocusTimerContext;

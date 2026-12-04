@@ -25,6 +25,10 @@ declare class AlarmModule extends NativeModule<AlarmModuleEvents> {
   cancelTimer(): void;
   /** Epoch millis, or null when no timer runs. */
   getTimerEnd(): number | null;
+  /** Returns when the focus timer rings, in epoch millis. */
+  startFocusTimer(seconds: number, label: string): number;
+  cancelFocusTimer(): void;
+  getFocusTimer(): { endAt: number; label: string } | null;
   canUseFullScreenIntent(): boolean;
   openFullScreenIntentSettings(): void;
   getFiredOneShots(): string[];
