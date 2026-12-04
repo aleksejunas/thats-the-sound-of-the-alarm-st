@@ -3,7 +3,7 @@ import type { Alarm } from './storage';
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 // Same rules as AlarmScheduler.nextTrigger() in the native module
-const nextRing = ({ time, days }: Pick<Alarm, 'time' | 'days'>, now: Date) => {
+export const nextRing = ({ time, days }: Pick<Alarm, 'time' | 'days'>, now: Date) => {
   const [hours, minutes] = time.split(':').map(Number);
   const next = new Date(now);
   next.setHours(hours, minutes, 0, 0);

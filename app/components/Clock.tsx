@@ -16,11 +16,9 @@ const Clock: React.FC<{ style?: object; textStyle?: object }> = ({
     return () => clearInterval(interval);
   }, []);
 
-  const formatted = time.toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
+  // 24-hour time, like the alarms
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const formatted = `${pad(time.getHours())}:${pad(time.getMinutes())}:${pad(time.getSeconds())}`;
 
   return (
     <View className="flex items-center justify-center">

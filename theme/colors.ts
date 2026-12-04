@@ -11,6 +11,8 @@ export const colorPalette = {
   primaryLight: '#818CF8',
   // primaryLight: '#FFFFFF',
   primaryDark: '#D64933',
+  // The brand green is too dark to read on the dark background
+  primaryOnDark: '#8fbf9f',
 
   // UI colors
   lightBackground: '#f8fafc',
@@ -106,6 +108,8 @@ export const getThemedColors = (isDarkMode: boolean) => {
         : colorPalette.lightButtonText,
     },
     primary: colorPalette.primary,
+    // Icons and links: the brand green, lighter in dark mode so it is readable
+    accent: isDarkMode ? colorPalette.primaryOnDark : colorPalette.primary,
     primaryLight: colorPalette.primaryLight,
     primaryDark: colorPalette.primaryDark,
     success: colorPalette.success,

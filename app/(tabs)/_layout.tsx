@@ -4,9 +4,13 @@ import { Clock, Hourglass, List, Timer } from 'lucide-react-native';
 import { Tabs } from 'expo-router';
 import DrawerLayout from '../components/SidebarLayout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../context/ThemeContext';
+import { getThemedColors } from '@/theme/colors';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const { isDarkMode } = useTheme();
+  const colors = getThemedColors(isDarkMode);
 
   // On web, wrap with DrawerLayout; on mobile, use regular tabs
   if (Platform.OS === 'web') {
@@ -32,13 +36,26 @@ export default function TabLayout() {
 
   // Mobile: regular tab navigation
   return (
-    <Tabs screenOptions={{ headerShown: false }}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        // Follow dark and light mode, like the rest of the app
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+        },
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.text.muted,
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
           title: 'Dashboard',
           tabBarIcon: ({ color }) => <List size={24} color={color} />,
           tabBarStyle: {
+            backgroundColor: colors.surface,
+            borderTopColor: colors.border,
             paddingBottom: insets.bottom + 10,
             height: 55 + insets.bottom,
           },
