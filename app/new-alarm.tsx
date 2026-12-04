@@ -12,7 +12,7 @@ import { ChevronLeft, Clock, Calendar, Save } from 'lucide-react-native';
 import { useAlarms } from './context/AlarmsContext';
 import { useTheme } from './context/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import ReactNativeDatePicker from './components/ReactNativeDatePicker';
+import TimePicker from './components/TimePicker';
 import { getThemedColors } from '@/theme/colors';
 import { generateId } from '../lib/storage';
 
@@ -24,7 +24,6 @@ export default function NewAlarmScreen() {
   const [label, setLabel] = useState('');
   const [selectedDays, setSelectedDays] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
-  const [state, setState] = useState('idle');
   const { createAlarm } = useAlarms();
   const { isDarkMode } = useTheme();
   const insets = useSafeAreaInsets();
@@ -136,11 +135,10 @@ export default function NewAlarmScreen() {
               Time
             </Text>
           </View>
-          <ReactNativeDatePicker
+          <TimePicker
             time={time}
             onTimeChange={setTime}
             isDarkMode={isDarkMode}
-            onStateChange={setState}
           />
         </View>
 

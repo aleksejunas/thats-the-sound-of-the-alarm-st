@@ -26,6 +26,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useAlarms } from '../context/AlarmsContext';
 import { useTheme } from '../context/ThemeContext';
 import { Alarm, generateId } from '../../lib/storage';
+import TimePicker from '../components/TimePicker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getThemedColors } from '@/theme/colors';
 import { useNavigation } from '@react-navigation/native';
@@ -157,21 +158,14 @@ export default function AlarmsScreen() {
           }}
         >
           <View className="flex-row items-center justify-between mb-3">
-            <TextInput
-              className="text-2xl font-bold bg-opacity-10 border rounded p-2 flex-1 mr-2"
-              value={editedAlarm.time as string}
-              onChangeText={(text) =>
-                setEditedAlarm({ ...editedAlarm, time: text })
-              }
-              keyboardType="numbers-and-punctuation"
-              placeholder="HH:MM"
-              placeholderTextColor={colors.text.muted}
-              style={{
-                color: colors.text.primary,
-                borderColor: colors.border,
-                backgroundColor: colors.background,
-              }}
-            />
+            <View className="flex-1 mr-2 items-start">
+              <TimePicker
+                time={editedAlarm.time ?? '07:00'}
+                onTimeChange={(time) => setEditedAlarm({ ...editedAlarm, time })}
+                isDarkMode={isDarkMode}
+                size="small"
+              />
+            </View>
             <Switch
               value={editedAlarm.enabled}
               onValueChange={(value) =>

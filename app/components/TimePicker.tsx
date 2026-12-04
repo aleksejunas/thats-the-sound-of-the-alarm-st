@@ -8,16 +8,18 @@ import { getThemedColors } from '@/theme/colors';
 interface TimePickerProps {
   time: string;
   onTimeChange: (time: string) => void;
-  isdarkMode: boolean;
+  isDarkMode: boolean;
+  size?: 'large' | 'small';
 }
 
 const TimePicker: React.FC<TimePickerProps> = ({
   time,
   onTimeChange,
-  isdarkMode,
+  isDarkMode,
+  size = 'large',
 }) => {
   const [showPicker, setShowPicker] = useState(false);
-  const colors = getThemedColors(isdarkMode);
+  const colors = getThemedColors(isDarkMode);
 
   // Convert time string to Date object
   const getDateFromTime = (timeString: string) => {
@@ -58,12 +60,13 @@ const TimePicker: React.FC<TimePickerProps> = ({
   return (
     <>
       <TouchableOpacity
-        className="p-4 self-center"
+        className={size === 'large' ? 'p-4 self-center' : 'p-2 rounded'}
         onPress={showTimePicker}
+        accessibilityLabel={`Time ${time}. Tap to change`}
         style={{ backgroundColor: colors.card }}
       >
         <Text
-          className="text-5xl font-bold"
+          className={size === 'large' ? 'text-5xl font-bold' : 'text-2xl font-bold'}
           style={{ color: colors.text.primary }}
         >
           {time}
