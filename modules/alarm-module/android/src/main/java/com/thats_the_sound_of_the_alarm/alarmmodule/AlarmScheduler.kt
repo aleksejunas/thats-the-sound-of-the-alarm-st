@@ -54,6 +54,17 @@ object AlarmScheduler {
         AlarmStore.setTimerEnd(context, null)
       }
     }
+
+    AlarmWidget.updateAll(context)
+  }
+
+  /** The next alarm or snooze to ring (epoch millis and label), or null. The timer is not an alarm. */
+  fun nextAlarm(context: Context): Pair<Long, String>? {
+    val alarms = AlarmStore.load(context).map { nextTrigger(it) to it.label }
+    val snooze = AlarmStore.loadSnooze(context)
+      ?.takeIf { it.triggerAt > System.currentTimeMillis() }
+      ?.let { it.triggerAt to it.label }
+    return (alarms + listOfNotNull(snooze)).minByOrNull { it.first }
   }
 
   /** Called when an alarm rings: one-time alarms are removed, recurring ones get their next time. */
@@ -61,6 +72,7 @@ object AlarmScheduler {
   fun onAlarmFired(context: Context, id: String) {
     if (id == SNOOZE_ID) {
       AlarmStore.saveSnooze(context, null)
+      AlarmWidget.updateAll(context)
       return
     }
     if (id == TIMER_ID) {
@@ -81,6 +93,7 @@ object AlarmScheduler {
     val triggerAt = System.currentTimeMillis() + SNOOZE_MINUTES * 60_000L
     AlarmStore.saveSnooze(context, Snooze(label, triggerAt))
     schedule(context, SNOOZE_ID, label, triggerAt)
+    AlarmWidget.updateAll(context)
     return triggerAt
   }
 
@@ -88,6 +101,7 @@ object AlarmScheduler {
   fun cancelSnooze(context: Context) {
     AlarmStore.saveSnooze(context, null)
     context.getSystemService(AlarmManager::class.java).cancel(operation(context, SNOOZE_ID, ""))
+    AlarmWidget.updateAll(context)
   }
 
   /** Ring "Timer" in [seconds]. Replaces a running timer. Returns the time it will ring. */

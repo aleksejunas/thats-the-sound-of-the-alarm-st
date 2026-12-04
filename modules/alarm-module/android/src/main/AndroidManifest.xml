@@ -40,5 +40,17 @@
       android:taskAffinity=""
       android:theme="@android:style/Theme.Material.NoActionBar"
       android:turnScreenOn="true" />
+
+    <receiver
+      android:name="com.thats_the_sound_of_the_alarm.alarmmodule.AlarmWidget"
+      android:exported="true"
+      android:label="@string/alarm_widget_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/alarm_widget_info" />
+    </receiver>
   </application>
 </manifest>

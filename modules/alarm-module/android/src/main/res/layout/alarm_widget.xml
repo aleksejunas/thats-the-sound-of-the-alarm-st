@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nothing style: plain background, dot-matrix time, one red dot -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/alarm_widget_root"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/alarm_widget_bg"
+  android:gravity="center_vertical"
+  android:orientation="vertical"
+  android:padding="18dp">
+
+  <LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+      android:layout_width="8dp"
+      android:layout_height="8dp"
+      android:layout_marginEnd="8dp"
+      android:importantForAccessibility="no"
+      android:src="@drawable/alarm_widget_dot" />
+
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:letterSpacing="0.15"
+      android:text="NEXT ALARM"
+      android:textColor="@color/alarm_widget_muted"
+      android:textSize="11sp" />
+  </LinearLayout>
+
+  <!-- A white bitmap drawn by AlarmWidget, since launchers cannot load the app's font.
+       The tint gives it the right color in light and dark mode. -->
+  <ImageView
+    android:id="@+id/alarm_widget_time"
+    android:layout_width="wrap_content"
+    android:layout_height="48dp"
+    android:layout_marginTop="6dp"
+    android:adjustViewBounds="true"
+    android:scaleType="fitStart"
+    android:tint="@color/alarm_widget_text" />
+
+  <TextView
+    android:id="@+id/alarm_widget_day"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:letterSpacing="0.1"
+    android:maxLines="1"
+    android:textColor="@color/alarm_widget_text"
+    android:textSize="14sp" />
+
+  <TextView
+    android:id="@+id/alarm_widget_label"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:textColor="@color/alarm_widget_muted"
+    android:textSize="12sp" />
+</LinearLayout>
