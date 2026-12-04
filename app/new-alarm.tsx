@@ -75,7 +75,7 @@ export default function NewAlarmScreen() {
       id: generateId(),
       time,
       label: label || 'Alarm',
-      days: selectedDays,
+      days: DAYS.filter((d) => selectedDays.includes(d)), // week order
       enabled: true,
     };
 
@@ -223,7 +223,7 @@ export default function NewAlarmScreen() {
               ? 'Alarm will ring only once'
               : selectedDays.length === 7
               ? 'Alarm will ring every day'
-              : `Alarm will ring on ${selectedDays.join(', ')}`}
+              : `Alarm will ring on ${DAYS.filter((d) => selectedDays.includes(d)).join(', ')}`}
           </Text>
         </View>
       </ScrollView>

@@ -32,6 +32,9 @@ import { useNavigation } from '@react-navigation/native';
 // Same days array as in new-alarm.tsx
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+// Days in week order, not in the order they were tapped
+const inWeekOrder = (days: string[]) => DAYS.filter((d) => days.includes(d));
+
 export default function AlarmsScreen() {
   const {
     alarms,
@@ -209,7 +212,7 @@ export default function AlarmsScreen() {
                   const currentDays = editedAlarm.days || [];
                   const newDays = currentDays.includes(day)
                     ? currentDays.filter((d) => d !== day)
-                    : [...currentDays, day];
+                    : inWeekOrder([...currentDays, day]);
                   setEditedAlarm({ ...editedAlarm, days: newDays });
                 }}
               >
@@ -297,7 +300,7 @@ export default function AlarmsScreen() {
             </Text>
             {item.days.length > 0 && (
               <View className="flex-row flex-wrap mt-2">
-                {item.days.map((day) => (
+                {inWeekOrder(item.days).map((day) => (
                   <View
                     key={day}
                     className="px-2 py-0.5 rounded mr-1 mb-1"
