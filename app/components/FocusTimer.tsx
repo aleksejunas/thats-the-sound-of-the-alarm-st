@@ -138,10 +138,9 @@ const FocusTimer = () => {
           >
             <Text style={{ color: colors.text.primary }}>-</Text>
           </TouchableOpacity>
-          {/* <View className="flex-1 h-2 mx-3 rounded-full bg-gray-200 dark:bg-gray-700"> */}
           <View
             className="flex-1 h-2 mx-3 rounded-full"
-            style={{ backgroundColor: colors.background }}
+            style={{ backgroundColor: colors.cardHighlight }}
           >
             <View
               className="h-full rounded-full bg-primary"
@@ -173,7 +172,10 @@ const FocusTimer = () => {
           >
             <Text style={{ color: colors.text.primary }}>-</Text>
           </TouchableOpacity>
-          <View className="flex-1 h-2 mx-3 rounded-full bg-gray-200 dark:bg-gray-700">
+          <View
+            className="flex-1 h-2 mx-3 rounded-full"
+            style={{ backgroundColor: colors.cardHighlight }}
+          >
             <View
               className="h-full rounded-full bg-primary"
               style={{ width: `${(breakDuration / 30) * 100}%` }}

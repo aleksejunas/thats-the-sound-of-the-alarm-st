@@ -28,7 +28,7 @@ import { useTheme } from '../context/ThemeContext';
 import { Alarm, generateId } from '../../lib/storage';
 import TimePicker from '../components/TimePicker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getThemedColors } from '@/theme/colors';
+import { getThemedColors, switchThumb } from '@/theme/colors';
 import { useNavigation } from '@react-navigation/native';
 
 // Same days array as in new-alarm.tsx
@@ -175,14 +175,7 @@ export default function AlarmsScreen() {
                 false: colors.border,
                 true: colors.primary,
               }}
-              thumbColor={
-                editedAlarm.enabled
-                  ? // TODO: use colors variables
-                    '#ffffff'
-                  : isDarkMode
-                    ? colors.surface
-                    : '#ffffff'
-              }
+              thumbColor={switchThumb(isDarkMode, !!editedAlarm.enabled)}
             />
           </View>
 
@@ -329,13 +322,7 @@ export default function AlarmsScreen() {
                 false: colors.border,
                 true: colors.primary,
               }}
-              thumbColor={
-                item.enabled
-                  ? '#ffffff'
-                  : isDarkMode
-                    ? colors.surface
-                    : '#ffffff'
-              }
+              thumbColor={switchThumb(isDarkMode, item.enabled)}
               style={{ marginRight: 8 }}
             />
             <TouchableOpacity

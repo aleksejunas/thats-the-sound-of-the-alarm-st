@@ -24,7 +24,7 @@ import {
 } from 'lucide-react-native';
 import { useTheme } from './context/ThemeContext';
 import { useAlarms } from './context/AlarmsContext';
-import { getThemedColors } from '../theme/colors';
+import { getThemedColors, switchThumb } from '../theme/colors';
 import AlarmModule from '../modules/alarm-module';
 import { exportAlarms, pickBackup } from '../lib/backup';
 import { Alarm } from '../lib/storage';
@@ -208,9 +208,9 @@ export default function SettingsScreen() {
               <SettingsItem
                 icon={
                   isDarkMode ? (
-                    <Moon size={20} color={colors.primary} />
+                    <Moon size={20} color={colors.accent} />
                   ) : (
-                    <Sun size={20} color={colors.primary} />
+                    <Sun size={20} color={colors.accent} />
                   )
                 }
                 title="Dark Mode"
@@ -222,7 +222,7 @@ export default function SettingsScreen() {
                     value={isDarkMode}
                     onValueChange={toggleTheme}
                     trackColor={{ false: colors.border, true: colors.primary }}
-                    thumbColor={isDarkMode ? colors.surface : '#f4f3f4'}
+                    thumbColor={switchThumb(isDarkMode, isDarkMode)}
                   />
                 }
                 showBorder={false}
@@ -232,7 +232,7 @@ export default function SettingsScreen() {
             {/* Alarm */}
             <SettingsSection title="Alarm">
               <SettingsItem
-                icon={<TrendingUp size={20} color={colors.primary} />}
+                icon={<TrendingUp size={20} color={colors.accent} />}
                 title="Rising Volume"
                 subtitle="Start quietly and get louder over 5 minutes"
                 rightElement={
@@ -240,12 +240,12 @@ export default function SettingsScreen() {
                     value={risingVolume}
                     onValueChange={handleRisingVolume}
                     trackColor={{ false: colors.border, true: colors.primary }}
-                    thumbColor={risingVolume ? colors.surface : '#f4f3f4'}
+                    thumbColor={switchThumb(isDarkMode, risingVolume)}
                   />
                 }
               />
               <SettingsItem
-                icon={<Vibrate size={20} color={colors.primary} />}
+                icon={<Vibrate size={20} color={colors.accent} />}
                 title="Vibration"
                 subtitle="Vibrate while the alarm rings. Always on if the sound fails"
                 rightElement={
@@ -253,12 +253,12 @@ export default function SettingsScreen() {
                     value={vibration}
                     onValueChange={handleVibration}
                     trackColor={{ false: colors.border, true: colors.primary }}
-                    thumbColor={vibration ? colors.surface : '#f4f3f4'}
+                    thumbColor={switchThumb(isDarkMode, vibration)}
                   />
                 }
               />
               <SettingsItem
-                icon={<Maximize size={20} color={colors.primary} />}
+                icon={<Maximize size={20} color={colors.accent} />}
                 title="Full-Screen Alarm"
                 subtitle={
                   fullScreenAllowed
@@ -272,7 +272,7 @@ export default function SettingsScreen() {
                 }
               />
               <SettingsItem
-                icon={<BatteryCharging size={20} color={colors.primary} />}
+                icon={<BatteryCharging size={20} color={colors.accent} />}
                 title="Battery Exemption"
                 subtitle={
                   batteryUnrestricted
@@ -291,13 +291,13 @@ export default function SettingsScreen() {
             {/* Data Management */}
             <SettingsSection title="Data Management">
               <SettingsItem
-                icon={<Upload size={20} color={colors.primary} />}
+                icon={<Upload size={20} color={colors.accent} />}
                 title="Export Alarms"
                 subtitle="Save a backup file, for example to Drive"
                 onPress={handleExportAlarms}
               />
               <SettingsItem
-                icon={<Download size={20} color={colors.primary} />}
+                icon={<Download size={20} color={colors.accent} />}
                 title="Import Alarms"
                 subtitle="Restore alarms from a backup file"
                 onPress={handleImportAlarms}
@@ -314,7 +314,7 @@ export default function SettingsScreen() {
             {/* About */}
             <SettingsSection title="About">
               <SettingsItem
-                icon={<Info size={20} color={colors.primary} />}
+                icon={<Info size={20} color={colors.accent} />}
                 title="App Version"
                 subtitle="1.0.0"
                 onPress={() =>

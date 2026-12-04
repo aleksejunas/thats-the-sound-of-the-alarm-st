@@ -26,7 +26,14 @@ function StackNavigator() {
 
   return (
     <>
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          // The Settings header follows dark and light mode too
+          headerStyle: { backgroundColor: color.surface },
+          headerTintColor: color.text.primary,
+        }}
+      >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="new-alarm" options={{ presentation: 'modal' }} />
         <Stack.Screen

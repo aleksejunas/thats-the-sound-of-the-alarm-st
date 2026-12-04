@@ -119,5 +119,9 @@ export const getThemedColors = (isDarkMode: boolean) => {
   };
 };
 
+/** The round knob of a Switch: white when on, and visible when off in dark mode. */
+export const switchThumb = (isDarkMode: boolean, on: boolean) =>
+  on ? '#ffffff' : isDarkMode ? colorPalette.darkTextMuted : '#f4f3f4';
+
 // This type represents the return value of getThemedColors
 export type ThemeColors = ReturnType<typeof getThemedColors>;
