@@ -4,10 +4,10 @@
   android:description="@string/alarm_widget_name"
   android:initialLayout="@layout/alarm_widget"
   android:minWidth="110dp"
-  android:minHeight="110dp"
+  android:minHeight="40dp"
   android:previewLayout="@layout/alarm_widget"
   android:resizeMode="horizontal|vertical"
   android:targetCellWidth="2"
-  android:targetCellHeight="2"
+  android:targetCellHeight="1"
   android:updatePeriodMillis="0"
   android:widgetCategory="home_screen" />

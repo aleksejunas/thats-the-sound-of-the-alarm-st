@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="alarm_widget_background">#FF000000</color>
+  <color name="alarm_widget_background">#FF1F1F1F</color>
   <color name="alarm_widget_text">#FFFFFFFF</color>
   <color name="alarm_widget_muted">#99FFFFFF</color>
   <color name="alarm_widget_accent">#FFD71921</color>

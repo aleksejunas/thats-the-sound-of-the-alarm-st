@@ -9,6 +9,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
+import android.os.UserManager
 import androidx.core.content.res.ResourcesCompat
 import android.text.format.DateFormat
 import android.util.Log
@@ -26,6 +28,8 @@ class AlarmWidget : AppWidgetProvider() {
   companion object {
     /** Redraw every widget. Called whenever the alarms change. */
     fun updateAll(context: Context) {
+      // Widgets do not exist before the first unlock. BOOT_COMPLETED redraws them after it.
+      if (context.getSystemService(UserManager::class.java)?.isUserUnlocked == false) return
       try {
         val manager = AppWidgetManager.getInstance(context) ?: return
         val ids = manager.getAppWidgetIds(ComponentName(context, AlarmWidget::class.java))
@@ -39,21 +43,17 @@ class AlarmWidget : AppWidgetProvider() {
     private fun update(context: Context, manager: AppWidgetManager, ids: IntArray) {
       val views = RemoteViews(context.packageName, R.layout.alarm_widget)
       val next = AlarmScheduler.nextAlarm(context)
-      if (next == null) {
-        views.setImageViewBitmap(R.id.alarm_widget_time, dotMatrix(context, "--:--"))
-        views.setTextViewText(R.id.alarm_widget_day, "")
-        views.setTextViewText(R.id.alarm_widget_label, "No alarm")
-      } else {
-        val (triggerAt, label) = next
-        val date = Date(triggerAt)
-        val time = DateFormat.getTimeFormat(context).format(date)
-        views.setImageViewBitmap(R.id.alarm_widget_time, dotMatrix(context, time))
-        views.setTextViewText(
-          R.id.alarm_widget_day,
-          SimpleDateFormat("EEE", Locale.getDefault()).format(date).uppercase(Locale.getDefault()),
-        )
-        views.setTextViewText(R.id.alarm_widget_label, label)
-      }
+      // "--:--" when no alarm is on. The description is for screen readers
+      val time = next?.let { DateFormat.getTimeFormat(context).format(Date(it.first)) } ?: "--:--"
+      views.setImageViewBitmap(R.id.alarm_widget_time, dotMatrix(context, time))
+      val day = next?.let {
+        SimpleDateFormat("EEE", Locale.getDefault()).format(Date(it.first)).uppercase(Locale.getDefault())
+      } ?: ""
+      views.setTextViewText(R.id.alarm_widget_day, day)
+      views.setContentDescription(
+        R.id.alarm_widget_time,
+        next?.let { "Next alarm ${it.second}, $time" } ?: "No alarm",
+      )
       context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
         views.setOnClickPendingIntent(
           R.id.alarm_widget_root,
@@ -70,12 +70,15 @@ class AlarmWidget : AppWidgetProvider() {
         textSize = 96f // drawn large, the ImageView scales it down sharply
         color = Color.WHITE
       }
-      val metrics = paint.fontMetrics
-      val width = paint.measureText(text).toInt().coerceAtLeast(1)
-      val height = (metrics.descent - metrics.ascent).toInt().coerceAtLeast(1)
-      return Bitmap.createBitmap(width, height, Bitmap.Config.ALPHA_8).also {
-        Canvas(it).drawText(text, 0f, -metrics.ascent, paint)
-      }
+      // Crop to the dots themselves, so the time fills the ImageView height
+      val bounds = Rect().also { paint.getTextBounds(text, 0, text.length, it) }
+      val bitmap = Bitmap.createBitmap(
+        bounds.width().coerceAtLeast(1),
+        bounds.height().coerceAtLeast(1),
+        Bitmap.Config.ALPHA_8,
+      )
+      Canvas(bitmap).drawText(text, -bounds.left.toFloat(), -bounds.top.toFloat(), paint)
+      return bitmap
     }
   }
 }
