@@ -71,51 +71,219 @@ export const colorPalette = {
   quinacridoneMagenta: '#912F56',
 };
 
-// This function creates a themed color object based on dark/light mode
-export const getThemedColors = (isDarkMode: boolean) => {
+/** The colors of one theme in light or dark mode. */
+type ThemeSet = {
+  background: string;
+  surface: string;
+  card: string;
+  cardHighlight: string;
+  border: string;
+  textPrimary: string;
+  textSecondary: string;
+  textMuted: string;
+  buttonBackground: string;
+  buttonText: string;
+  primary: string; // filled buttons, switches that are on
+  onPrimary: string; // text and icons on top of primary
+  accent: string; // icons and links, readable on the background
+};
+
+type Theme = {
+  id: string;
+  name: string;
+  light: ThemeSet;
+  dark: ThemeSet;
+  /** Font for big numbers (clock, alarm times), or undefined for the normal font. */
+  displayFont?: string;
+};
+
+// Default is the original green look; its values must stay as they were
+const defaultTheme: Theme = {
+  id: 'default',
+  name: 'Default',
+  light: {
+    background: colorPalette.lightBackground,
+    surface: colorPalette.lightSurface,
+    card: colorPalette.lightCard,
+    cardHighlight: colorPalette.lightCardHighlight,
+    border: colorPalette.lightBorder,
+    textPrimary: colorPalette.lightTextPrimary,
+    textSecondary: colorPalette.lightTextSecondary,
+    textMuted: colorPalette.lightTextMuted,
+    buttonBackground: colorPalette.lightButtonBackground,
+    buttonText: colorPalette.lightButtonText,
+    primary: colorPalette.primary,
+    onPrimary: colorPalette.white,
+    accent: colorPalette.primary,
+  },
+  dark: {
+    background: colorPalette.darkBackground,
+    surface: colorPalette.darkSurface,
+    card: colorPalette.darkCard,
+    cardHighlight: colorPalette.darkCardHighlight,
+    border: colorPalette.darkBorder,
+    textPrimary: colorPalette.darkTextPrimary,
+    textSecondary: colorPalette.darkTextSecondary,
+    textMuted: colorPalette.darkTextMuted,
+    buttonBackground: colorPalette.darkButtonBackground,
+    buttonText: colorPalette.darkButtonText,
+    primary: colorPalette.primary,
+    onPrimary: colorPalette.white,
+    // The brand green is too dark to read on the dark background
+    accent: colorPalette.primaryOnDark,
+  },
+};
+
+// Black, white and one red accent, like the widget and the alarm screen
+const nothingTheme: Theme = {
+  id: 'nothing',
+  name: 'Nothing',
+  displayFont: 'Doto',
+  light: {
+    background: '#f2f2f2',
+    surface: '#ffffff',
+    card: '#ffffff',
+    cardHighlight: '#e8e8e8',
+    border: '#dddddd',
+    textPrimary: '#000000',
+    textSecondary: '#555555',
+    textMuted: '#888888',
+    buttonBackground: '#ffffff',
+    buttonText: '#000000',
+    primary: '#000000',
+    onPrimary: '#ffffff',
+    accent: '#d71921',
+  },
+  dark: {
+    background: '#000000',
+    surface: '#141414',
+    card: '#141414',
+    cardHighlight: '#262626',
+    border: '#2a2a2a',
+    textPrimary: '#ffffff',
+    textSecondary: '#bbbbbb',
+    textMuted: '#777777',
+    buttonBackground: '#1f1f1f',
+    buttonText: '#ffffff',
+    primary: '#ffffff',
+    onPrimary: '#000000',
+    accent: '#d71921',
+  },
+};
+
+/** A colored theme: tinted backgrounds, with a fill and a readable accent. */
+const tinted = (
+  id: string,
+  name: string,
+  c: {
+    lightBackground: string;
+    lightHighlight: string;
+    darkBackground: string;
+    darkCard: string;
+    darkHighlight: string;
+    primary: string;
+    lightAccent: string;
+    darkAccent: string;
+  },
+): Theme => ({
+  id,
+  name,
+  light: {
+    ...defaultTheme.light,
+    background: c.lightBackground,
+    cardHighlight: c.lightHighlight,
+    primary: c.primary,
+    accent: c.lightAccent,
+  },
+  dark: {
+    ...defaultTheme.dark,
+    background: c.darkBackground,
+    surface: c.darkCard,
+    card: c.darkCard,
+    cardHighlight: c.darkHighlight,
+    border: c.darkHighlight,
+    buttonBackground: c.darkHighlight,
+    primary: c.primary,
+    accent: c.darkAccent,
+  },
+});
+
+export const THEMES: Theme[] = [
+  defaultTheme,
+  nothingTheme,
+  tinted('sunrise', 'Sunrise', {
+    lightBackground: '#fff8ee',
+    lightHighlight: '#fdebd3',
+    darkBackground: '#1f1a14',
+    darkCard: '#2d251c',
+    darkHighlight: '#40352a',
+    primary: colorPalette.carrotOrange,
+    lightAccent: '#c4610a',
+    darkAccent: colorPalette.xhantous,
+  }),
+  tinted('ocean', 'Ocean', {
+    lightBackground: '#f0f7fc',
+    lightHighlight: '#dcecf7',
+    darkBackground: '#0b1a26',
+    darkCard: '#132a3b',
+    darkHighlight: '#1f3d54',
+    primary: colorPalette.steelBlue,
+    lightAccent: colorPalette.steelBlue,
+    darkAccent: '#5fb3e8',
+  }),
+  tinted('lavender', 'Lavender', {
+    lightBackground: '#f8f4fb',
+    lightHighlight: '#ece2f4',
+    darkBackground: '#17121f',
+    darkCard: '#241c30',
+    darkHighlight: '#352a46',
+    primary: colorPalette.ultraViolet,
+    lightAccent: colorPalette.ultraViolet,
+    darkAccent: '#c8a8e9',
+  }),
+];
+
+export const DEFAULT_THEME_ID = defaultTheme.id;
+
+// All colors for the chosen theme in dark or light mode
+export const getThemedColors = (
+  isDarkMode: boolean,
+  themeId: string = DEFAULT_THEME_ID,
+) => {
+  const theme = THEMES.find((t) => t.id === themeId) ?? defaultTheme;
+  const set = isDarkMode ? theme.dark : theme.light;
   return {
-    background: isDarkMode
-      ? colorPalette.darkBackground
-      : colorPalette.lightBackground,
-    surface: isDarkMode ? colorPalette.darkSurface : colorPalette.lightSurface,
-    card: isDarkMode ? colorPalette.darkCard : colorPalette.lightCard,
-    cardHighlight: isDarkMode
-      ? colorPalette.darkCardHighlight
-      : colorPalette.lightCardHighlight,
-    border: isDarkMode ? colorPalette.darkBorder : colorPalette.lightBorder,
+    background: set.background,
+    surface: set.surface,
+    card: set.card,
+    cardHighlight: set.cardHighlight,
+    border: set.border,
     text: {
-      primary: isDarkMode
-        ? colorPalette.darkTextPrimary
-        : colorPalette.lightTextPrimary,
+      primary: set.textPrimary,
       info: colorPalette.info,
       white: colorPalette.white,
-      focusTips: isDarkMode
-        ? colorPalette.darkTextFocusTips
-        : colorPalette.lightTextFocusTips,
-      secondary: isDarkMode
-        ? colorPalette.darkTextSecondary
-        : colorPalette.lightTextSecondary,
-      muted: isDarkMode
-        ? colorPalette.darkTextMuted
-        : colorPalette.lightTextMuted,
+      focusTips: colorPalette.white,
+      secondary: set.textSecondary,
+      muted: set.textMuted,
     },
     button: {
-      background: isDarkMode
-        ? colorPalette.darkButtonBackground
-        : colorPalette.lightButtonBackground,
-      text: isDarkMode
-        ? colorPalette.darkButtonText
-        : colorPalette.lightButtonText,
+      background: set.buttonBackground,
+      text: set.buttonText,
     },
-    primary: colorPalette.primary,
-    // Icons and links: the brand green, lighter in dark mode so it is readable
-    accent: isDarkMode ? colorPalette.primaryOnDark : colorPalette.primary,
+    primary: set.primary,
+    onPrimary: set.onPrimary,
+    accent: set.accent,
     primaryLight: colorPalette.primaryLight,
     primaryDark: colorPalette.primaryDark,
     success: colorPalette.success,
     warning: colorPalette.warning,
     error: colorPalette.error,
     info: colorPalette.info,
+    displayFont: theme.displayFont,
+    /** Style for big numbers: the dot font in Nothing. Spread it into a style. */
+    displayText: theme.displayFont
+      ? { fontFamily: theme.displayFont, fontWeight: 'normal' as const }
+      : {},
   };
 };
 

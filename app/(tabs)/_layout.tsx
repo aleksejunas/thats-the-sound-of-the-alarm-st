@@ -5,12 +5,11 @@ import { Tabs } from 'expo-router';
 import DrawerLayout from '../components/SidebarLayout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
-import { getThemedColors } from '@/theme/colors';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const { isDarkMode } = useTheme();
-  const colors = getThemedColors(isDarkMode);
+  const { colors } = useTheme();
 
   // On web, wrap with DrawerLayout; on mobile, use regular tabs
   if (Platform.OS === 'web') {

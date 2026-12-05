@@ -31,7 +31,7 @@ import DateField from '../components/DateField';
 import { formatDate } from '../../lib/alarmDate';
 import { isPast } from '../../lib/timeUntilAlarm';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getThemedColors, switchThumb } from '@/theme/colors';
+import { switchThumb } from '@/theme/colors';
 import { useNavigation } from '@react-navigation/native';
 
 // Same days array as in new-alarm.tsx
@@ -51,7 +51,7 @@ export default function AlarmsScreen() {
     createAlarm,
   } = useAlarms();
   const { isDarkMode } = useTheme();
-  const colors = getThemedColors(isDarkMode);
+  const { colors } = useTheme();
   const navigation = useNavigation();
 
   const [selectedAlarms, setSelectedAlarms] = useState<string[]>([]);
@@ -183,7 +183,7 @@ export default function AlarmsScreen() {
               }
               trackColor={{
                 false: colors.border,
-                true: colors.primary,
+                true: colors.accent,
               }}
               thumbColor={switchThumb(isDarkMode, !!editedAlarm.enabled)}
             />
@@ -264,10 +264,16 @@ export default function AlarmsScreen() {
               <Text className="text-white font-semibold">Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="bg-primary px-4 py-2 rounded-lg"
+              className="px-4 py-2 rounded-lg"
+              style={{ backgroundColor: colors.primary }}
               onPress={handleSaveEditedAlarm}
             >
-              <Text className="text-white font-semibold">Save</Text>
+              <Text
+                className="font-semibold"
+                style={{ color: colors.onPrimary }}
+              >
+                Save
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -310,7 +316,7 @@ export default function AlarmsScreen() {
           <View className="flex-1">
             <Text
               className="text-2xl font-bold"
-              style={{ color: colors.text.primary }}
+              style={{ color: colors.text.primary, ...colors.displayText }}
             >
               {item.time}
             </Text>
@@ -360,7 +366,7 @@ export default function AlarmsScreen() {
               onValueChange={() => handleToggleAlarm(item.id)}
               trackColor={{
                 false: colors.border,
-                true: colors.primary,
+                true: colors.accent,
               }}
               thumbColor={switchThumb(isDarkMode, item.enabled)}
               style={{ marginRight: 8 }}
@@ -426,8 +432,11 @@ export default function AlarmsScreen() {
             </TouchableOpacity>
           ) : (
             <Link href="/new-alarm" asChild>
-              <TouchableOpacity className="w-10 h-10 rounded-full bg-primary items-center justify-center">
-                <Plus color="#ffffff" size={20} />
+              <TouchableOpacity
+                className="w-10 h-10 rounded-full items-center justify-center"
+                style={{ backgroundColor: colors.primary }}
+              >
+                <Plus color={colors.onPrimary} size={20} />
               </TouchableOpacity>
             </Link>
           )}

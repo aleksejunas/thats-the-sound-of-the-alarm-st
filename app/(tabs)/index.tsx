@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getThemedColors } from '@/theme/colors';
 import Clock from '../components/Clock';
 import ScreenHeader from '../components/ScreenHeader';
 import { useAlarms } from '../context/AlarmsContext';
@@ -37,7 +36,7 @@ const formatSeconds = (seconds: number) =>
 const DashboardScreen = () => {
   const { isDarkMode } = useTheme();
   const insets = useSafeAreaInsets();
-  const colors = getThemedColors(isDarkMode);
+  const { colors } = useTheme();
   const { alarms, toggleAlarm } = useAlarms();
   const focus = useFocusTimer();
 
@@ -96,7 +95,7 @@ const DashboardScreen = () => {
               <View className="flex-1">
                 <Text
                   className="text-2xl font-bold"
-                  style={{ color: colors.text.primary }}
+                  style={{ color: colors.text.primary, ...colors.displayText }}
                 >
                   {dayText(next.at, now)} {next.alarm.time}
                 </Text>

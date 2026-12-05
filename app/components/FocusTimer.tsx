@@ -1,4 +1,3 @@
-import { getThemedColors } from '@/theme/colors';
 import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react-native';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -22,7 +21,7 @@ const FocusTimer = () => {
   } = useFocusTimer();
   const { isDarkMode } = useTheme();
   const insets = useSafeAreaInsets();
-  const colors = getThemedColors(isDarkMode);
+  const { colors } = useTheme();
 
   // const textColor = isDarkMode
   //   ? 'text-dark-text-primary'
@@ -76,14 +75,15 @@ const FocusTimer = () => {
       {/* Timer Display */}
       <View className="items-center justify-center my-6">
         <View
-          className="w-44 h-44 rounded-full border-4 border-primary items-center justify-center"
+          className="w-44 h-44 rounded-full border-4 items-center justify-center"
           style={{
+            borderColor: colors.primary,
             backgroundColor: isDarkMode ? '#1e293b' : '#f8fafc',
           }}
         >
           <Text
             className="text-5xl font-bold"
-            style={{ color: colors.text.primary }}
+            style={{ color: colors.text.primary, ...colors.displayText }}
           >
             {formatTime(time)}
           </Text>
@@ -93,33 +93,37 @@ const FocusTimer = () => {
       {/* Controls */}
       <View className="flex-row justify-center items-center space-x-4 mb-6 gap-1.5">
         <TouchableOpacity
-          className="p-3 bg-primary rounded-full"
+          className="p-3 rounded-full"
+          style={{ backgroundColor: colors.primary }}
           onPress={resetTimer}
         >
-          <RotateCcw size={22} color="white" />
+          <RotateCcw size={22} color={colors.onPrimary} />
         </TouchableOpacity>
 
         {status === 'running' ? (
           <TouchableOpacity
-            className="p-4 bg-primary rounded-full"
+            className="p-4 rounded-full"
+          style={{ backgroundColor: colors.primary }}
             onPress={pauseTimer}
           >
-            <Pause size={24} color="white" />
+            <Pause size={24} color={colors.onPrimary} />
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
-            className="p-4 bg-primary rounded-full"
+            className="p-4 rounded-full"
+          style={{ backgroundColor: colors.primary }}
             onPress={startTimer}
           >
-            <Play size={24} color="white" />
+            <Play size={24} color={colors.onPrimary} />
           </TouchableOpacity>
         )}
 
         <TouchableOpacity
-          className="p-3 bg-primary rounded-full"
+          className="p-3 rounded-full"
+          style={{ backgroundColor: colors.primary }}
           onPress={skipToBreak}
         >
-          <SkipForward size={22} color="white" />
+          <SkipForward size={22} color={colors.onPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -143,8 +147,11 @@ const FocusTimer = () => {
             style={{ backgroundColor: colors.cardHighlight }}
           >
             <View
-              className="h-full rounded-full bg-primary"
-              style={{ width: `${(focusDuration / 60) * 100}%` }}
+              className="h-full rounded-full"
+              style={{
+                backgroundColor: colors.primary,
+                width: `${(focusDuration / 60) * 100}%`,
+              }}
             />
           </View>
           <TouchableOpacity
@@ -177,8 +184,11 @@ const FocusTimer = () => {
             style={{ backgroundColor: colors.cardHighlight }}
           >
             <View
-              className="h-full rounded-full bg-primary"
-              style={{ width: `${(breakDuration / 30) * 100}%` }}
+              className="h-full rounded-full"
+              style={{
+                backgroundColor: colors.primary,
+                width: `${(breakDuration / 30) * 100}%`,
+              }}
             />
           </View>
           <TouchableOpacity

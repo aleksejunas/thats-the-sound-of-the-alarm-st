@@ -24,15 +24,15 @@ import {
 } from 'lucide-react-native';
 import { useTheme } from './context/ThemeContext';
 import { useAlarms } from './context/AlarmsContext';
-import { getThemedColors, switchThumb } from '../theme/colors';
+import { getThemedColors, switchThumb, THEMES } from '../theme/colors';
 import AlarmModule from '../modules/alarm-module';
 import { exportAlarms, pickBackup } from '../lib/backup';
 import { Alarm } from '../lib/storage';
 
 export default function SettingsScreen() {
-  const { isDarkMode, toggleTheme } = useTheme();
+  const { isDarkMode, toggleTheme, themeId, setThemeId } = useTheme();
   const { alarms, deleteMultipleAlarms, importAlarms } = useAlarms();
-  const colors = getThemedColors(isDarkMode);
+  const { colors } = useTheme();
   const router = useRouter();
 
   // Settings state
@@ -205,6 +205,48 @@ export default function SettingsScreen() {
           <View className="p-4">
             {/* Appearance */}
             <SettingsSection title="Appearance">
+              {/* One circle per theme: its background with its accent dot */}
+              <View
+                className="flex-row justify-between p-4 border-b"
+                style={{ borderColor: colors.border }}
+              >
+                {THEMES.map((theme) => {
+                  const preview = getThemedColors(isDarkMode, theme.id);
+                  const selected = theme.id === themeId;
+                  return (
+                    <TouchableOpacity
+                      key={theme.id}
+                      onPress={() => setThemeId(theme.id)}
+                      accessibilityLabel={`${theme.name} theme`}
+                      accessibilityState={{ selected }}
+                      className="items-center"
+                    >
+                      <View
+                        className="w-12 h-12 rounded-full items-center justify-center"
+                        style={{
+                          backgroundColor: preview.background,
+                          borderWidth: selected ? 3 : 1,
+                          borderColor: selected ? colors.accent : colors.border,
+                        }}
+                      >
+                        <View
+                          className="w-5 h-5 rounded-full"
+                          style={{ backgroundColor: preview.accent }}
+                        />
+                      </View>
+                      <Text
+                        className="text-xs mt-1"
+                        style={{
+                          color: selected ? colors.text.primary : colors.text.muted,
+                          fontWeight: selected ? '600' : 'normal',
+                        }}
+                      >
+                        {theme.name}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
               <SettingsItem
                 icon={
                   isDarkMode ? (
@@ -221,7 +263,7 @@ export default function SettingsScreen() {
                   <Switch
                     value={isDarkMode}
                     onValueChange={toggleTheme}
-                    trackColor={{ false: colors.border, true: colors.primary }}
+                    trackColor={{ false: colors.border, true: colors.accent }}
                     thumbColor={switchThumb(isDarkMode, isDarkMode)}
                   />
                 }
@@ -239,7 +281,7 @@ export default function SettingsScreen() {
                   <Switch
                     value={risingVolume}
                     onValueChange={handleRisingVolume}
-                    trackColor={{ false: colors.border, true: colors.primary }}
+                    trackColor={{ false: colors.border, true: colors.accent }}
                     thumbColor={switchThumb(isDarkMode, risingVolume)}
                   />
                 }
@@ -252,7 +294,7 @@ export default function SettingsScreen() {
                   <Switch
                     value={vibration}
                     onValueChange={handleVibration}
-                    trackColor={{ false: colors.border, true: colors.primary }}
+                    trackColor={{ false: colors.border, true: colors.accent }}
                     thumbColor={switchThumb(isDarkMode, vibration)}
                   />
                 }

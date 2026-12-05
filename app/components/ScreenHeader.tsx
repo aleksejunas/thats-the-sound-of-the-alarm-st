@@ -3,7 +3,6 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Settings } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useTheme } from '../context/ThemeContext';
-import { getThemedColors } from '../../theme/colors';
 
 interface ScreenHeaderProps {
   title: string;
@@ -19,7 +18,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   rightComponent,
 }) => {
   const { isDarkMode } = useTheme();
-  const colors = getThemedColors(isDarkMode);
+  const { colors } = useTheme();
 
   return (
     <View

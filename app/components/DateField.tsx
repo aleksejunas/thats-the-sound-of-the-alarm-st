@@ -2,8 +2,8 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { CalendarDays, X } from 'lucide-react-native';
-import { getThemedColors } from '@/theme/colors';
 import { formatDate, fromDateString, toDateString } from '../../lib/alarmDate';
+import { useTheme } from '../context/ThemeContext';
 
 interface DateFieldProps {
   date: string | undefined;
@@ -17,7 +17,7 @@ const DateField: React.FC<DateFieldProps> = ({
   onDateChange,
   isDarkMode,
 }) => {
-  const colors = getThemedColors(isDarkMode);
+  const { colors } = useTheme();
 
   const pickDate = () => {
     DateTimePickerAndroid.open({

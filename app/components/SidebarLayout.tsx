@@ -12,7 +12,6 @@ import { usePathname, router } from 'expo-router';
 import { useTheme } from '../context/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Clock, List, Timer, Moon, Sun, Menu, X } from 'lucide-react-native';
-import { getThemedColors } from '../../theme/colors';
 // import { useThemedStyles } from '../../lib/styleUtils';
 
 interface DrawerLayoutProps {
@@ -30,7 +29,7 @@ export default function DrawerLayout({ children }: DrawerLayoutProps) {
   // Import themed colors
   // const { getThemedColors } = require('../../theme/colors');
   // const { isDarkMode };
-  const colors = getThemedColors(isDarkMode);
+  const { colors } = useTheme();
 
   const drawerWidth = Math.min(280, screenWidth * 0.7); // Responsive drawer width
 

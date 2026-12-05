@@ -3,13 +3,12 @@ import { View } from 'react-native';
 import Clock from '../components/Clock';
 import { useTheme } from '../context/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getThemedColors } from '../../theme/colors';
 import ScreenHeader from '../components/ScreenHeader';
 
 const MainClockScreen = () => {
   const { isDarkMode } = useTheme();
   const insets = useSafeAreaInsets();
-  const colors = getThemedColors(isDarkMode);
+  const { colors } = useTheme();
 
   return (
     <View

@@ -3,7 +3,7 @@ import { TouchableOpacity, Text, Platform } from 'react-native';
 import DateTimePicker, {
   DateTimePickerAndroid,
 } from '@react-native-community/datetimepicker';
-import { getThemedColors } from '@/theme/colors';
+import { useTheme } from '../context/ThemeContext';
 
 interface TimePickerProps {
   time: string;
@@ -19,7 +19,7 @@ const TimePicker: React.FC<TimePickerProps> = ({
   size = 'large',
 }) => {
   const [showPicker, setShowPicker] = useState(false);
-  const colors = getThemedColors(isDarkMode);
+  const { colors } = useTheme();
 
   // Convert time string to Date object
   const getDateFromTime = (timeString: string) => {
@@ -67,7 +67,7 @@ const TimePicker: React.FC<TimePickerProps> = ({
       >
         <Text
           className={size === 'large' ? 'text-5xl font-bold' : 'text-2xl font-bold'}
-          style={{ color: colors.text.primary }}
+          style={{ color: colors.text.primary, ...colors.displayText }}
         >
           {time}
         </Text>

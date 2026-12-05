@@ -9,15 +9,26 @@ import React, {
 } from 'react';
 import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getThemedColors, ThemeColors, colorPalette } from '../../theme/colors';
+import {
+  getThemedColors,
+  ThemeColors,
+  colorPalette,
+  DEFAULT_THEME_ID,
+  THEMES,
+} from '../../theme/colors';
 
 type ThemeContextType = {
   isDarkMode: boolean;
   toggleTheme: () => void;
   setTheme: (isDark: boolean) => void;
+  /** Which color theme: 'default', 'nothing', 'sunrise', ... */
+  themeId: string;
+  setThemeId: (id: string) => void;
   colors: ThemeColors;
   palette: typeof colorPalette;
 };
+
+const COLOR_THEME_KEY = 'colorTheme';
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
@@ -29,6 +40,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   const [isDarkMode, setIsDarkMode] = useState<boolean>(
     deviceColorScheme === 'dark',
   );
+  const [themeId, setThemeIdState] = useState(DEFAULT_THEME_ID);
   const [isInitialized, setIsInitialized] = useState(false);
 
   // Load theme from storage on mount
@@ -38,6 +50,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
         const storedTheme = await AsyncStorage.getItem('theme');
         if (storedTheme !== null) {
           setIsDarkMode(storedTheme === 'dark');
+        }
+        const storedId = await AsyncStorage.getItem(COLOR_THEME_KEY);
+        if (storedId && THEMES.some((t) => t.id === storedId)) {
+          setThemeIdState(storedId);
         }
         setIsInitialized(true);
       } catch (e) {
@@ -64,8 +80,17 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     setTheme(!isDarkMode);
   }, [isDarkMode, setTheme]);
 
-  // Generate themed colors based on current mode
-  const colors = getThemedColors(isDarkMode);
+  const setThemeId = useCallback(async (id: string) => {
+    setThemeIdState(id);
+    try {
+      await AsyncStorage.setItem(COLOR_THEME_KEY, id);
+    } catch (e) {
+      console.error('Failed to save color theme to storage:', e);
+    }
+  }, []);
+
+  // Every screen takes its colors from here, so they all change together
+  const colors = getThemedColors(isDarkMode, themeId);
 
   if (!isInitialized) {
     return null; // Wait until we've loaded theme preferences
@@ -77,6 +102,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
         isDarkMode,
         toggleTheme,
         setTheme,
+        themeId,
+        setThemeId,
         colors,
         palette: colorPalette,
       }}

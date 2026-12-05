@@ -16,7 +16,6 @@ import TimePicker from './components/TimePicker';
 import DateField from './components/DateField';
 import { formatDate } from '../lib/alarmDate';
 import { isPast } from '../lib/timeUntilAlarm';
-import { getThemedColors } from '@/theme/colors';
 import { generateId } from '../lib/storage';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -30,7 +29,7 @@ export default function NewAlarmScreen() {
   const { createAlarm } = useAlarms();
   const { isDarkMode } = useTheme();
   const insets = useSafeAreaInsets();
-  const colors = getThemedColors(isDarkMode);
+  const { colors } = useTheme();
 
   const [date, setDate] = useState<string | undefined>(undefined);
 
@@ -196,7 +195,7 @@ export default function NewAlarmScreen() {
                 className="mb-3 h-12 w-12 rounded-lg items-center justify-center"
                 style={{
                   backgroundColor: selectedDays.includes(day)
-                    ? colors.primaryLight
+                    ? colors.primary
                     : colors.cardHighlight,
                 }}
                 onPress={() => toggleDay(day)}
@@ -204,13 +203,8 @@ export default function NewAlarmScreen() {
                 <Text
                   className="text-sm font-medium p-4 rounded-full"
                   style={{
-                    // TODO: Make text color white or black based on background
                     color: selectedDays.includes(day)
-                      ? isDarkMode
-                        ? colors.text.primary
-                        : colors.text.white
-                      : isDarkMode
-                      ? colors.text.white
+                      ? colors.onPrimary
                       : colors.text.primary,
                   }}
                 >

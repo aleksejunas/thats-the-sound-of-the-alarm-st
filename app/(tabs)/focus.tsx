@@ -3,13 +3,12 @@ import { View, Text, ScrollView } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import FocusTimer from '../components/FocusTimer';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getThemedColors } from '../../theme/colors';
 import ScreenHeader from '../components/ScreenHeader';
 
 const FocusScreen = () => {
   const { isDarkMode } = useTheme();
   const insets = useSafeAreaInsets();
-  const colors = getThemedColors(isDarkMode);
+  const { colors } = useTheme();
 
   return (
     <View
@@ -30,7 +29,7 @@ const FocusScreen = () => {
         >
           <Text
             className="text-xl font-semibold mb-4"
-            style={{ color: isDarkMode ? '#fff' : colors.primary }}
+            style={{ color: colors.accent }}
           >
             Focus Tips
           </Text>

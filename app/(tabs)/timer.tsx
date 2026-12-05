@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
-import { getThemedColors } from '../../theme/colors';
 import ScreenHeader from '../components/ScreenHeader';
 import AlarmModule from '../../modules/alarm-module';
 
@@ -21,7 +20,7 @@ const formatRemaining = (millis: number) => {
 // This screen only shows the time left until the end time it has stored.
 export default function TimerScreen() {
   const { isDarkMode } = useTheme();
-  const colors = getThemedColors(isDarkMode);
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
   const [minutes, setMinutes] = useState(5);
@@ -77,7 +76,11 @@ export default function TimerScreen() {
       <View className="flex-1 items-center justify-center p-4">
         <Text
           className="text-7xl font-bold mb-10"
-          style={{ color: colors.text.primary, fontVariant: ['tabular-nums'] }}
+          style={{
+            color: colors.text.primary,
+            fontVariant: ['tabular-nums'],
+            ...colors.displayText,
+          }}
         >
           {running ? formatRemaining(endAt - now) : formatRemaining(minutes * 60_000)}
         </Text>
@@ -133,7 +136,7 @@ export default function TimerScreen() {
                 >
                   <Text
                     style={{
-                      color: preset === minutes ? '#fff' : colors.text.primary,
+                      color: preset === minutes ? colors.onPrimary : colors.text.primary,
                     }}
                   >
                     {preset} min
@@ -147,7 +150,12 @@ export default function TimerScreen() {
               style={{ backgroundColor: colors.primary }}
               onPress={() => start(minutes)}
             >
-              <Text className="text-lg font-semibold text-white">Start</Text>
+              <Text
+                className="text-lg font-semibold"
+                style={{ color: colors.onPrimary }}
+              >
+                Start
+              </Text>
             </TouchableOpacity>
           </>
         )}

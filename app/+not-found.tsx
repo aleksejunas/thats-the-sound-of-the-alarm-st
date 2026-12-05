@@ -2,11 +2,10 @@ import React from 'react';
 import { Link, Stack } from 'expo-router';
 import { Text, View } from 'react-native';
 import { useTheme } from './context/ThemeContext';
-import { getThemedColors } from '@/theme/colors';
 
 export default function NotFoundScreen() {
   const { isDarkMode } = useTheme();
-  const colors = getThemedColors(isDarkMode);
+  const { colors } = useTheme();
   return (
     <>
       <Stack.Screen options={{ title: 'Oops!' }} />
