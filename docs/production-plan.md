@@ -88,10 +88,18 @@ steg om gangen, og test hvert steg på telefonen før du går videre.
 ### P10: Egen signeringsnøkkel
 
 - Appen er nå signert med en midlertidig utviklernøkkel.
-- Lag en egen nøkkel, og ta sikkerhetskopi av den. Mister du nøkkelen, kan du
-  aldri oppdatere appen igjen.
+- Lag en egen nøkkel, og ta sikkerhetskopi av den.
 - Bruk Play App Signing.
 - Bygg en `.aab`-fil i stedet for `.apk`.
+- **Ferdig 7. desember 2026:**
+  - Opplastingsnøkkelen ligger i `~/.android-keys/alarm-upload.jks`. Nøkkelen
+    og passordet ligger også i 1Password: «Alarm app upload key».
+  - Bygg for Play med `scripts/build-play-bundle.sh`. APK-er til telefonen
+    bruker fortsatt utviklernøkkelen, så `pm install -r` virker som før.
+  - Med Play App Signing kan Google gi deg en ny opplastingsnøkkel hvis du
+    mister denne.
+  - Når du går over til Play-versjonen, må den gamle appen avinstalleres.
+    Eksporter alarmene først, og importer dem etterpå.
 
 ### P11: Krasj på iPhone og web
 

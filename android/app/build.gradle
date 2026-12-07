@@ -101,15 +101,24 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Upload key for Google Play. The password comes from 1Password,
+        // see scripts/build-play-bundle.sh. The key is never in git.
+        upload {
+            storeFile file(System.getenv('ALARM_UPLOAD_STORE_FILE') ?: "${System.getProperty('user.home')}/.android-keys/alarm-upload.jks")
+            storePassword System.getenv('ALARM_UPLOAD_PASSWORD')
+            keyAlias 'upload'
+            keyPassword System.getenv('ALARM_UPLOAD_PASSWORD')
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // A Play bundle (.aab) is signed with the upload key. APKs for the
+            // phone keep the debug key: a new key would need an uninstall,
+            // which deletes the alarms.
+            signingConfig System.getenv('ALARM_UPLOAD_PASSWORD') ? signingConfigs.upload : signingConfigs.debug
             shrinkResources (findProperty('android.enableShrinkResourcesInReleaseBuilds')?.toBoolean() ?: false)
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"

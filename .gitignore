@@ -65,3 +65,6 @@ bower_components/
 expo-env.d.ts
 # @end expo-cli/.expo/types/
 kls_database.db
+
+# Signing keys never go in git
+*.jks
