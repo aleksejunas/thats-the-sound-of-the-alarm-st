@@ -6,6 +6,8 @@ import { isDateString } from './alarmDate';
 
 const BACKUP_VERSION = 1;
 const VALID_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const MAX_FILE_BYTES = 1_000_000;
+const MAX_LABEL_LENGTH = 100;
 
 type Backup = {
   app: 'thats-the-sound-of-the-alarm';
@@ -42,6 +44,10 @@ export async function pickBackup(): Promise<Alarm[] | null> {
   });
   if (result.canceled) return null;
 
+  const size = result.assets[0].size;
+  if (size !== undefined && size > MAX_FILE_BYTES) {
+    throw new Error('The file is too big to be an alarm backup.');
+  }
   const text = await FileSystem.readAsStringAsync(result.assets[0].uri);
   let data: unknown;
   try {
@@ -53,7 +59,18 @@ export async function pickBackup(): Promise<Alarm[] | null> {
   if (!Array.isArray(alarms) || !alarms.every(isAlarm)) {
     throw new Error('The file is not a valid alarm backup.');
   }
-  return alarms;
+  if (new Set(alarms.map((a) => a.id)).size !== alarms.length) {
+    throw new Error('The file has two alarms with the same id.');
+  }
+  // Keep only the known fields, so nothing else from the file is stored
+  return alarms.map(({ id, time, label, enabled, days, date }) => ({
+    id,
+    time,
+    label,
+    enabled,
+    days,
+    ...(date === undefined ? {} : { date }),
+  }));
 }
 
 // Check every field, so a broken file can never schedule a broken alarm
@@ -67,6 +84,7 @@ function isAlarm(value: unknown): value is Alarm {
     typeof a.time === 'string' &&
     /^([01]\d|2[0-3]):[0-5]\d$/.test(a.time) &&
     typeof a.label === 'string' &&
+    a.label.length <= MAX_LABEL_LENGTH &&
     typeof a.enabled === 'boolean' &&
     Array.isArray(a.days) &&
     a.days.every((d) => VALID_DAYS.includes(d)) &&

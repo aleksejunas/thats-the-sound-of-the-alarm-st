@@ -196,6 +196,7 @@ export default function AlarmsScreen() {
             onChangeText={(text) =>
               setEditedAlarm({ ...editedAlarm, label: text })
             }
+            maxLength={100}
             placeholder="Alarm label"
             placeholderTextColor={colors.text.muted}
             style={{

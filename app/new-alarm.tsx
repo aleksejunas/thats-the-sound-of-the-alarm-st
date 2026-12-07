@@ -171,6 +171,7 @@ export default function NewAlarmScreen() {
             style={{ color: colors.text.primary }}
             value={label}
             onChangeText={setLabel}
+            maxLength={100}
             placeholder="Alarm label"
             placeholderTextColor={isDarkMode ? '#64748b' : '#94a3b8'}
           />

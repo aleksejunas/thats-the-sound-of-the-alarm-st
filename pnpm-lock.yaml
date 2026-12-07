@@ -35,9 +35,6 @@ importers:
       expo-blur:
         specifier: ^14.0.3
         version: 14.0.3(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))(react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(react@18.3.1)
-      expo-camera:
-        specifier: ^16.0.18
-        version: 16.0.18(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))(react-native-web@0.19.13(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(react@18.3.1)
       expo-constants:
         specifier: ^17.0.8
         version: 17.0.8(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))(react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(supports-color@8.1.1)
@@ -83,9 +80,6 @@ importers:
       expo-system-ui:
         specifier: ^4.0.9
         version: 4.0.9(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))(react-native-web@0.19.13(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(supports-color@8.1.1)
-      expo-web-browser:
-        specifier: ^14.0.2
-        version: 14.0.2(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))(react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))
       lucide-react-native:
         specifier: ^0.475.0
         version: 0.475.0(react-native-svg@15.8.0(react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(react@18.3.1))(react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(react@18.3.1)
@@ -122,9 +116,6 @@ importers:
       react-native-web:
         specifier: ^0.19.13
         version: 0.19.13(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      react-native-webview:
-        specifier: 13.12.5
-        version: 13.12.5(react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(react@18.3.1)
       uuid:
         specifier: ^11.1.0
         version: 11.1.0
@@ -2175,17 +2166,6 @@ packages:
       react: '*'
       react-native: '*'
 
-  expo-camera@16.0.18:
-    resolution: {integrity: sha512-NP5u2yyc+wZc9GdUXH+jcEytyXZwBnHxItMwXoZQQxi4wgltwvs4XfSWjBtRZe1LngnhpBfPyPJV0aShjWlLDg==}
-    peerDependencies:
-      expo: '*'
-      react: '*'
-      react-native: '*'
-      react-native-web: '*'
-    peerDependenciesMeta:
-      react-native-web:
-        optional: true
-
   expo-constants@17.0.8:
     resolution: {integrity: sha512-XfWRyQAf1yUNgWZ1TnE8pFBMqGmFP5Gb+SFSgszxDdOoheB/NI5D4p7q86kI2fvGyfTrxAe+D+74nZkfsGvUlg==}
     peerDependencies:
@@ -2303,12 +2283,6 @@ packages:
     peerDependenciesMeta:
       react-native-web:
         optional: true
-
-  expo-web-browser@14.0.2:
-    resolution: {integrity: sha512-Hncv2yojhTpHbP6SGWARBFdl7P6wBHc1O8IKaNsH0a/IEakq887o1eRhLxZ5IwztPQyRDhpqHdgJ+BjWolOnwA==}
-    peerDependencies:
-      expo: '*'
-      react-native: '*'
 
   expo@52.0.46:
     resolution: {integrity: sha512-JG89IVZLp7DWzgeiQb+0N43kWOF1DUm3esBvAS9cPFWZsM9x8nDXgbvtREcycDPA6E+yJsSC+086CigeUY6sVA==}
@@ -7239,15 +7213,6 @@ snapshots:
       react: 18.3.1
       react-native: 0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1)
 
-  expo-camera@16.0.18(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))(react-native-web@0.19.13(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(react@18.3.1):
-    dependencies:
-      expo: 52.0.46(db27417287b04b9bd2d5f1c77be26657)
-      invariant: 2.2.4
-      react: 18.3.1
-      react-native: 0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1)
-    optionalDependencies:
-      react-native-web: 0.19.13(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-
   expo-constants@17.0.8(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))(react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       '@expo/config': 10.0.11(supports-color@8.1.1)
@@ -7398,11 +7363,6 @@ snapshots:
       react-native-web: 0.19.13(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
     transitivePeerDependencies:
       - supports-color
-
-  expo-web-browser@14.0.2(expo@52.0.46(db27417287b04b9bd2d5f1c77be26657))(react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1)):
-    dependencies:
-      expo: 52.0.46(db27417287b04b9bd2d5f1c77be26657)
-      react-native: 0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1)
 
   expo@52.0.46(db27417287b04b9bd2d5f1c77be26657):
     dependencies:
@@ -9031,6 +8991,7 @@ snapshots:
       invariant: 2.2.4
       react: 18.3.1
       react-native: 0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1)
+    optional: true
 
   react-native@0.76.9(@babel/core@7.27.1(supports-color@8.1.1))(@babel/preset-env@7.27.2(@babel/core@7.27.1(supports-color@8.1.1))(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@5.3.3))(@types/react@18.3.22)(react@18.3.1)(supports-color@8.1.1):
     dependencies:

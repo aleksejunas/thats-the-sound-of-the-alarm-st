@@ -159,6 +159,12 @@ Google krever skjemaer for tre ting appen bruker:
 - Oversettelse til norsk (i18n).
 - Låse telefonen i 10 minutter etter at alarmen har ringt, så du ikke begynner å
   sjekke e-post.
+- Sikkerhet (fra sjekken 7. desember 2026, lav risiko):
+  - 179 sårbarheter i avhengigheter. Alle ligger i byggeverktøy på PC-en
+    (Expo CLI, Metro, Babel), ikke i appen. Fikses ved å oppgradere Expo.
+  - Appen på telefonen er signert med `debug.keystore` fra det offentlige
+    repoet. Det forsvinner når du går over til Play-versjonen.
+  - Native-koden logger alarmnavn med `Log.d`. Bare `adb` kan lese loggen.
 
 ## Kjente begrensninger
 
