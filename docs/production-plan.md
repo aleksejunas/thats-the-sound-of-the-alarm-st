@@ -82,6 +82,8 @@ steg om gangen, og test hvert steg på telefonen før du går videre.
   versjon.
 - Oppgrader, og test alt på nytt: alarm, snooze, restart, fullskjerm og timer.
   Nye Android-versjoner endrer ofte reglene for alarmer og bakgrunnstjenester.
+- **Ferdig 7. desember 2026:** appen bygger for Android 16 (API 36) og er
+  installert på telefonen.
 
 ### P10: Egen signeringsnøkkel
 

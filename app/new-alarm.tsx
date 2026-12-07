@@ -5,6 +5,7 @@ import {
   TextInput,
   TouchableOpacity,
   Alert,
+  KeyboardAvoidingView,
   ScrollView,
 } from 'react-native';
 import { router } from 'expo-router';
@@ -103,7 +104,8 @@ export default function NewAlarmScreen() {
   };
 
   return (
-    <View
+    <KeyboardAvoidingView
+      behavior="padding"
       className="flex-1"
       style={{ paddingTop: insets.top, backgroundColor: colors.background }}
     >
@@ -243,6 +245,6 @@ export default function NewAlarmScreen() {
           </Text>
         </View>
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }

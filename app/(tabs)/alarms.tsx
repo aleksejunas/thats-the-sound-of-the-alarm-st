@@ -8,6 +8,7 @@ import {
   Switch,
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
   SectionList,
 } from 'react-native';
 import {
@@ -391,7 +392,8 @@ export default function AlarmsScreen() {
   };
 
   return (
-    <View
+    <KeyboardAvoidingView
+      behavior="padding"
       className="flex-1"
       style={{ paddingTop: insets.top, backgroundColor: colors.background }}
     >
@@ -479,6 +481,6 @@ export default function AlarmsScreen() {
           stickySectionHeadersEnabled={false}
         />
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }

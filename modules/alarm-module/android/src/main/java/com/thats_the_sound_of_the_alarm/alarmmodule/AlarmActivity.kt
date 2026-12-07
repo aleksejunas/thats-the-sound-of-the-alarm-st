@@ -17,6 +17,9 @@ import android.widget.Space
 import android.widget.TextClock
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 
 /** Full-screen alarm, shown over the lock screen. */
 class AlarmActivity : Activity() {
@@ -118,10 +121,29 @@ class AlarmActivity : Activity() {
     }
     val stop = SwipeToStopView(this) { sendToService(AlarmService.ACTION_STOP) }
 
+    // Draw behind the system bars on every Android version, as Android 15
+    // and newer always do, and keep the content clear of them
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    @Suppress("DEPRECATION")
+    window.statusBarColor = Color.TRANSPARENT
+    @Suppress("DEPRECATION")
+    window.navigationBarColor = Color.TRANSPARENT
+
     return LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
       setBackgroundColor(Color.BLACK)
-      setPadding(dp(28), dp(24), dp(28), dp(48))
+      ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+        val bars = insets.getInsets(
+          WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+        )
+        view.setPadding(
+          dp(28) + bars.left,
+          dp(24) + bars.top,
+          dp(28) + bars.right,
+          dp(48) + bars.bottom,
+        )
+        insets
+      }
       addView(Space(context), LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
       addView(header, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
       addView(clock, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) })
