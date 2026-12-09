@@ -4,8 +4,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import ScreenHeader from '../components/ScreenHeader';
 import AlarmModule from '../../modules/alarm-module';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const PRESETS = [1, 3, 5, 10, 15, 30, 45, 60];
+const PAUSED_KEY = 'timer_paused_left';
+const PRESETS = [1, 3, 5, 10, 15, 20, 30, 45, 60];
 
 const formatRemaining = (millis: number) => {
   const total = Math.max(0, Math.ceil(millis / 1000));
@@ -28,6 +30,8 @@ export default function TimerScreen() {
     AlarmModule.getTimerEnd(),
   );
   const [now, setNow] = useState(Date.now());
+  // Millis left while paused, or null when not paused
+  const [pausedLeft, setPausedLeft] = useState<number | null>(null);
 
   const refresh = useCallback(() => setEndAt(AlarmModule.getTimerEnd()), []);
 
@@ -42,6 +46,17 @@ export default function TimerScreen() {
       fired.remove();
     };
   }, [refresh]);
+
+// Restore a paused timer after the app was closed
+useEffect(() => {
+  AsyncStorage.getItem(PAUSED_KEY).then((raw) => {
+    const left = raw === null ? NaN : Number(raw);
+    // Skip it if the value is bad, or if a timer already runs
+    if (left > 0 && AlarmModule.getTimerEnd() === null) {
+      setPausedLeft(left);
+    }
+  });
+}, []);
 
   // Redraw while running. The time left is always counted from endAt
   useEffect(() => {
@@ -58,12 +73,34 @@ export default function TimerScreen() {
     setEndAt(AlarmModule.startTimer(startMinutes * 60));
   };
 
-  const cancel = () => {
+
+  const pause = () => {
+    if (endAt === null) return;
+    const left = Math.max(0, endAt - Date.now());
+    setPausedLeft(left);
+    AsyncStorage.setItem(PAUSED_KEY, String(left));
     AlarmModule.cancelTimer();
     setEndAt(null);
   };
 
+  const resume = () => {
+    if (pausedLeft === null) return;
+    setNow(Date.now());
+    setEndAt(AlarmModule.startTimer(Math.ceil(pausedLeft / 1000)));
+    setPausedLeft(null);
+    AsyncStorage.removeItem(PAUSED_KEY);
+  };
+
+  const cancel = () => {
+    AlarmModule.cancelTimer();
+    setEndAt(null);
+    setPausedLeft(null);
+    AsyncStorage.removeItem(PAUSED_KEY);
+  };
+
+  const paused = pausedLeft !== null;
   const running = endAt !== null;
+  const active = running || paused;
   const button = { backgroundColor: colors.card };
 
   return (
@@ -82,17 +119,33 @@ export default function TimerScreen() {
             ...colors.displayText,
           }}
         >
-          {running ? formatRemaining(endAt - now) : formatRemaining(minutes * 60_000)}
+          {running
+            ? formatRemaining(endAt - now)
+            : paused
+              ? formatRemaining(pausedLeft)
+              : formatRemaining(minutes * 60_000)}
         </Text>
 
-        {running ? (
+        {active ? (
+        <View className="flex-row">
           <TouchableOpacity
-            className="px-10 py-4 rounded-full"
-            style={{ backgroundColor: colors.primaryDark }}
-            onPress={cancel}
-          >
-            <Text className="text-lg font-semibold text-white">Cancel</Text>
-          </TouchableOpacity>
+            className="px-8 py-4 rounded-full mr-3"
+            style={{ backgroundColor: colors.primary }}
+            onPress={paused ? resume : pause}>
+            <Text
+              className="text-lg font-semibold"
+              style={{ color: colors.onPrimary }}>
+                {paused ? 'Resume' : 'Pause'}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="px-8 py-4 rounded-full"
+              style={{ backgroundColor: colors.primaryDark }}
+              onPress={cancel}>
+              <Text className="text-lg font-semibold text-white">Cancel</Text>
+            </TouchableOpacity>
+
+        </View>
         ) : (
           <>
             <View className="flex-row items-center mb-6">
