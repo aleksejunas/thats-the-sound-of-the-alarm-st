@@ -145,6 +145,46 @@ Google krever skjemaer for tre ting appen bruker:
 
 ---
 
+## Fase C: Oppgrader Expo (fra 52 til 58)
+
+Appen er seks Expo-versjoner bak. Jo lenger vi venter, jo vanskeligere blir
+det. Ta én versjon om gangen, og test på telefonen etter hver.
+
+### E0: La Expo lage `android/`-mappa selv
+
+- I dag er `android/` redigert for hånd. Da må endringene gjøres på nytt ved
+  hver oppgradering.
+- Flytt de fire endringene til `app.json` og en liten config-plugin:
+  - SDK 36: `expo-build-properties`.
+  - Tillatelser som fjernes: `android.blockedPermissions`.
+  - Opplastingsnøkkelen: en plugin i `plugins/`.
+  - Lenkeadressen er allerede i `app.json`.
+- Sjekk: `npx expo prebuild --clean` skal gi samme app som før. Sammenlign
+  tillatelser og signering i den ferdige APK-en.
+
+### E1–E6: Én Expo-versjon om gangen
+
+For hver versjon, 53, 54, 55, 56, 57 og 58:
+
+1. Les hva som er endret i versjonen (Expo sin changelog).
+2. `npx expo install expo@^<versjon> --fix`, så `npx expo prebuild --clean`.
+3. Rett feil: `npx tsc`, de 15 enhetstestene og bygg.
+4. Test i emulatoren, og så på telefonen:
+   - alarm, snooze og stopp, også med låst skjerm
+   - timer og fokustimer
+   - widget og themes
+5. Commit. Hvis noe går galt, gå tilbake bare ett steg.
+
+Kjente store endringer:
+
+- **53:** React 19, og den nye arkitekturen er standard.
+- **54:** React Native 0.81. `expo-file-system` får nytt API, så
+  `lib/backup.ts` må endres. Reanimated 4 trenger `react-native-worklets`.
+- **55:** Den gamle arkitekturen er helt borte.
+
+Etterpå: oppgrader hver gang det kommer en ny Expo-versjon, omtrent to ganger
+i året. Da tar det et par timer i stedet for dager.
+
 ## Senere (ikke nødvendig)
 
 - En ekstra widget i vanlig Android-stil (Material You) for telefoner som ikke
