@@ -9,6 +9,14 @@ export type NativeAlarm = {
   date?: string; // "yyyy-mm-dd": ring once on that day
 };
 
+/** The check-in gong. start and end are minutes after midnight. */
+export type Gong = {
+  enabled: boolean;
+  start: number;
+  end: number;
+  interval: number;
+};
+
 type AlarmModuleEvents = {
   onAlarmFired: () => void;
 };
@@ -32,6 +40,10 @@ declare class AlarmModule extends NativeModule<AlarmModuleEvents> {
   getFocusTimer(): { endAt: number; label: string } | null;
   canUseFullScreenIntent(): boolean;
   openFullScreenIntentSettings(): void;
+  /** Saves and plans the gong. Returns the next gong in epoch millis, or null. */
+  setGong(gong: Gong): number | null;
+  /** next: the next gong in epoch millis, or null when it is off. */
+  getGong(): Gong & { next: number | null };
   getFiredOneShots(): string[];
   clearFiredOneShots(ids: string[]): void;
 }

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import FocusTimer from '../components/FocusTimer';
+import GongCard from '../components/GongCard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenHeader from '../components/ScreenHeader';
 
@@ -22,6 +23,7 @@ const FocusScreen = () => {
 
       <ScrollView className="flex-1 p-4">
         <FocusTimer />
+        <GongCard />
 
         <View
           className="mt-6 mb-10 rounded-xl p-6 shadow-md"

@@ -27,6 +27,14 @@ class AlarmRecord : Record {
   @Field val date: String? = null // "yyyy-MM-dd": ring once on that day
 }
 
+// The check-in gong. Times are minutes after midnight
+class GongRecord : Record {
+  @Field val enabled: Boolean = false
+  @Field val start: Int = 9 * 60
+  @Field val end: Int = 15 * 60
+  @Field val interval: Int = 20
+}
+
 class AlarmModule : Module() {
   private val context: Context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
@@ -142,6 +150,25 @@ class AlarmModule : Module() {
         Intent(action, Uri.parse("package:${context.packageName}"))
           .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
           .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+      )
+    }
+
+    // Saves the gong and plans it. Returns the next gong in epoch millis, or null
+    Function("setGong") { gong: GongRecord ->
+      val spec = GongSpec(gong.enabled, gong.start, gong.end, gong.interval)
+      require(spec.isValid) { "Invalid gong: $spec" }
+      GongStore.save(context, spec)
+      GongScheduler.schedule(context)?.toDouble()
+    }
+
+    Function("getGong") {
+      val spec = GongStore.load(context)
+      mapOf(
+        "enabled" to spec.enabled,
+        "start" to spec.start,
+        "end" to spec.end,
+        "interval" to spec.interval,
+        "next" to GongScheduler.nextGong(spec)?.toDouble(),
       )
     }
 

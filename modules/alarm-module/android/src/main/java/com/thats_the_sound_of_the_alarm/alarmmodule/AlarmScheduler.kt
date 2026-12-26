@@ -69,6 +69,7 @@ object AlarmScheduler {
       }
     }
 
+    GongScheduler.schedule(context)
     AlarmWidget.updateAll(context)
   }
 
