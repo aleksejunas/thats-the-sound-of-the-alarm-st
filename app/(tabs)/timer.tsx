@@ -1,5 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppState, Text, TouchableOpacity, View } from 'react-native';
+import {
+  AppState,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import ScreenHeader from '../components/ScreenHeader';
@@ -7,7 +13,18 @@ import AlarmModule from '../../modules/alarm-module';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const PAUSED_KEY = 'timer_paused_left';
-const PRESETS = [1, 3, 5, 10, 15, 20, 30, 45, 60];
+const PRESETS = [1, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180];
+const MAX_MINUTES = 180;
+
+const clampMinutes = (value: number) =>
+  Math.min(MAX_MINUTES, Math.max(1, Math.round(value)));
+
+// 45 -> "45 min", 60 -> "1 h", 90 -> "1 h 30"
+const formatPreset = (total: number) => {
+  if (total < 60) return `${total} min`;
+  const rest = total % 60;
+  return rest === 0 ? `${total / 60} h` : `${Math.floor(total / 60)} h ${rest}`;
+};
 
 const formatRemaining = (millis: number) => {
   const total = Math.max(0, Math.ceil(millis / 1000));
@@ -26,6 +43,8 @@ export default function TimerScreen() {
   const insets = useSafeAreaInsets();
 
   const [minutes, setMinutes] = useState(5);
+  // The text in the minutes field while it is being edited
+  const [draft, setDraft] = useState<string | null>(null);
   const [endAt, setEndAt] = useState<number | null>(() =>
     AlarmModule.getTimerEnd(),
   );
@@ -70,6 +89,8 @@ useEffect(() => {
 
   const start = (startMinutes: number) => {
     setNow(Date.now());
+    setMinutes(startMinutes);
+    setDraft(null);
     setEndAt(AlarmModule.startTimer(startMinutes * 60));
   };
 
@@ -152,22 +173,42 @@ useEffect(() => {
               <TouchableOpacity
                 className="px-6 py-3 rounded-lg"
                 style={button}
-                onPress={() => setMinutes((m) => Math.max(1, m - 1))}
+                onPress={() => setMinutes((m) => clampMinutes(m - (m > 60 ? 5 : 1)))}
               >
                 <Text className="text-xl" style={{ color: colors.text.primary }}>
                   −
                 </Text>
               </TouchableOpacity>
-              <Text
-                className="text-lg mx-6"
-                style={{ color: colors.text.secondary }}
-              >
-                {minutes} min
-              </Text>
+              <View className="flex-row items-center mx-4">
+                <TextInput
+                  className="text-lg text-center rounded-lg px-3 py-2"
+                  style={{
+                    ...button,
+                    color: colors.text.primary,
+                    minWidth: 64,
+                  }}
+                  keyboardType="number-pad"
+                  maxLength={3}
+                  selectTextOnFocus
+                  value={draft ?? String(minutes)}
+                  onChangeText={(text) => setDraft(text.replace(/[^0-9]/g, ''))}
+                  onEndEditing={() => {
+                    const value = Number(draft);
+                    if (draft && value > 0) setMinutes(clampMinutes(value));
+                    setDraft(null);
+                  }}
+                />
+                <Text
+                  className="text-lg ml-2"
+                  style={{ color: colors.text.secondary }}
+                >
+                  min
+                </Text>
+              </View>
               <TouchableOpacity
                 className="px-6 py-3 rounded-lg"
                 style={button}
-                onPress={() => setMinutes((m) => Math.min(180, m + 1))}
+                onPress={() => setMinutes((m) => clampMinutes(m + (m >= 60 ? 5 : 1)))}
               >
                 <Text className="text-xl" style={{ color: colors.text.primary }}>
                   +
@@ -192,7 +233,7 @@ useEffect(() => {
                       color: preset === minutes ? colors.onPrimary : colors.text.primary,
                     }}
                   >
-                    {preset} min
+                    {formatPreset(preset)}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -201,7 +242,11 @@ useEffect(() => {
             <TouchableOpacity
               className="px-10 py-4 rounded-full"
               style={{ backgroundColor: colors.primary }}
-              onPress={() => start(minutes)}
+              onPress={() => {
+                // Use the typed number, even if the field still has focus
+                const typed = Number(draft);
+                start(draft && typed > 0 ? clampMinutes(typed) : minutes);
+              }}
             >
               <Text
                 className="text-lg font-semibold"
